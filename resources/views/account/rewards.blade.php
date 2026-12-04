@@ -24,7 +24,7 @@
     <div class="card-h"><h3>🎁 {{ __('Refer a friend') }}</h3></div>
     <p class="muted" style="margin-top:-6px">{{ __('Your friend gets AED 50 off. You get 500 points when they subscribe.') }}</p>
     <div class="input-group" style="margin:14px 0"><span class="pre">{{ __('Code') }}</span><input id="ref" value="{{ $c['referral'] }}" readonly style="font-weight:800;letter-spacing:.08em"><button class="btn btn-sm" style="margin:6px;border-radius:10px" id="copy">{{ __('Copy') }}</button></div>
-    <a class="btn btn-block" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text={{ urlencode('Try Arusuvai Mess home food! Use my code '.$c['referral'].' for AED 50 off: '.url('/book-now')) }}">💬 {{ __('Share on WhatsApp') }}</a>
+    <a class="btn btn-block" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text={{ urlencode('Try Arusuvai Star Restaurant home food! Use my code '.$c['referral'].' for AED 50 off: '.url('/book-now')) }}">💬 {{ __('Share on WhatsApp') }}</a>
     <div class="flex between" style="margin-top:16px;font-size:14px;font-weight:700"><span>👥 4 {{ __('friends joined') }}</span><span style="color:var(--leaf-700)">+2,000 {{ __('pts') }}</span></div>
   </div>
 </div>

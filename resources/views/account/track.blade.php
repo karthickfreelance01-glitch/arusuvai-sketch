@@ -13,7 +13,7 @@
         <rect width="800" height="520" fill="url(#blk)"/>
         <path d="M0 140 H800 M0 360 H800 M180 0 V520 M520 0 V520 M0 470 L800 250" stroke="#fff" stroke-width="26"/>
         <path d="M0 140 H800 M0 360 H800 M180 0 V520 M520 0 V520" stroke="#f3eee2" stroke-width="2" stroke-dasharray="14 12"/>
-        <rect x="230" y="180" width="240" height="130" rx="18" fill="#bfdcb9"/><text x="350" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#2e6b3e" font-family="sans-serif">DIP 2 Park</text>
+        <rect x="230" y="180" width="240" height="130" rx="18" fill="#bfdcb9"/><text x="350" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#2e6b3e" font-family="sans-serif">Al Quoz Ind. 1</text>
         <rect x="560" y="400" width="200" height="90" rx="14" fill="#cfe0f0"/><text x="660" y="450" text-anchor="middle" font-size="13" font-weight="700" fill="#2b5e8a" font-family="sans-serif">Labour Camp Zone</text>
         <path id="route" d="M110 430 L180 430 L180 360 L520 360 L520 140 L690 140 L690 90" stroke="#ee7a1b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14"/>
         <path id="done" d="M110 430 L180 430 L180 360 L520 360 L520 140 L690 140 L690 90" stroke="#17603a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -60,7 +60,7 @@
 @endsection
 
 @push('scripts')
-@php $jsLines = [__('Rider picked up your lunch'), __('Passing DIP 2 main road'), __('Almost there — 2 minutes away'), __('Delivered! Enjoy your meal 😋')]; @endphp
+@php $jsLines = [__('Rider picked up your lunch'), __('Passing Al Quoz main road'), __('Almost there — 2 minutes away'), __('Delivered! Enjoy your meal 😋')]; @endphp
 <script>
 (() => {
   const path = document.getElementById('done'), route = document.getElementById('route');

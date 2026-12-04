@@ -5,9 +5,9 @@
 @php
   $riders = [
     ['MA','Mohammed Ashraf','#2b78c4','M80 440 L200 440 L200 120 L420 120', 'Camp Zone A', 38],
-    ['SR','Suresh Raj','#c73a1d','M80 440 L560 440 L560 260 L740 260', 'DIP 2 Block C', 42],
-    ['VK','Vinod Kumar','#17603a','M80 440 L80 80 L680 80', 'Green Community', 27],
-    ['AJ','Ajith Joseph','#ee7a1b','M80 440 L380 440 L380 300 L620 300 L620 470', 'Jebel Ali Ind.', 31],
+    ['SR','Suresh Raj','#c73a1d','M80 440 L560 440 L560 260 L740 260', 'Al Quoz Ind. 1', 42],
+    ['VK','Vinod Kumar','#17603a','M80 440 L80 80 L680 80', 'Al Quoz Ind. 2', 27],
+    ['AJ','Ajith Joseph','#ee7a1b','M80 440 L380 440 L380 300 L620 300 L620 470', 'Al Quoz Ind. 3', 31],
   ];
 @endphp
 @section('content')

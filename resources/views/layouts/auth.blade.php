@@ -5,7 +5,7 @@
 <div class="auth">
   <div class="auth-art">
     <div class="bg"></div>
-    <a href="{{ route('home') }}" class="brand" style="color:#fff"><img src="{{ asset('assets/img/logo.png') }}" alt=""><span>Arusuvai Mess<small style="color:var(--turmeric)">{{ config('arusuvai.brand.tagline') }}</small></span></a>
+    <a href="{{ route('home') }}" class="brand" style="color:#fff"><img src="{{ asset('assets/img/logo.png') }}" alt=""><span>Arusuvai Star Restaurant LLC<small style="color:var(--turmeric)">{{ config('arusuvai.brand.tagline') }}</small></span></a>
     <div>
       <span class="eyebrow" style="color:var(--turmeric)">{{ __('30 Days Meal Plan') }}</span>
       <h2 style="margin-top:14px">@yield('art_title')</h2>

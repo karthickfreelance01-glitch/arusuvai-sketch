@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="HmiseV9a3zjgv84xw4P8XC8zK1SyO1UdVyFU94YH">
 <meta name="theme-color" content="#0e3b22">
-<title>Track Delivery · Arusuvai Mess</title>
-<meta name="description" content="Affordable, fresh &amp; homely Tamil Nadu and Kerala meals delivered daily in Dubai Investment Park 2.">
+<title>Track Delivery · Arusuvai Star Restaurant LLC</title>
+<meta name="description" content="Affordable, fresh &amp; homely Tamil Nadu and Kerala meals delivered daily in Al Quoz, Dubai.">
 <link rel="icon" href="/assets/img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,7 +78,7 @@
         <rect width="800" height="520" fill="url(#blk)"/>
         <path d="M0 140 H800 M0 360 H800 M180 0 V520 M520 0 V520 M0 470 L800 250" stroke="#fff" stroke-width="26"/>
         <path d="M0 140 H800 M0 360 H800 M180 0 V520 M520 0 V520" stroke="#f3eee2" stroke-width="2" stroke-dasharray="14 12"/>
-        <rect x="230" y="180" width="240" height="130" rx="18" fill="#bfdcb9"/><text x="350" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#2e6b3e" font-family="sans-serif">DIP 2 Park</text>
+        <rect x="230" y="180" width="240" height="130" rx="18" fill="#bfdcb9"/><text x="350" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#2e6b3e" font-family="sans-serif">Al Quoz Ind. 1</text>
         <rect x="560" y="400" width="200" height="90" rx="14" fill="#cfe0f0"/><text x="660" y="450" text-anchor="middle" font-size="13" font-weight="700" fill="#2b5e8a" font-family="sans-serif">Labour Camp Zone</text>
         <path id="route" d="M110 430 L180 430 L180 360 L520 360 L520 140 L690 140 L690 90" stroke="#ee7a1b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14"/>
         <path id="done" d="M110 430 L180 430 L180 360 L520 360 L520 140 L690 140 L690 90" stroke="#17603a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -118,7 +118,7 @@
     <div class="card">
       <div class="card-h"><h3>In this box</h3></div>
       <div class="today"><div class="m"><img src="/assets/img/s-payasam.jpg" alt=""><div><small>🍛 Lunch</small><b>Sunday Special Sadya with Payasam</b></div></div></div>
-      <p class="muted" style="margin:14px 0 0;font-size:14px">📍 Room 214, Al Hamra Labour Residence, Dubai Investment Park 2</p>
+      <p class="muted" style="margin:14px 0 0;font-size:14px">📍 Room 214, Al Hamra Labour Residence, Al Quoz Industrial Area 1</p>
     </div>
   </div>
 </div>
@@ -132,7 +132,7 @@
   const map = document.getElementById('map'), rider = document.getElementById('rider');
   const len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
   const svg = map.querySelector('svg');
-  let t = .1; const lines = ["Rider picked up your lunch","Passing DIP 2 main road","Almost there \u2014 2 minutes away","Delivered! Enjoy your meal \ud83d\ude0b"];
+  let t = .1; const lines = ["Rider picked up your lunch","Passing Al Quoz main road","Almost there \u2014 2 minutes away","Delivered! Enjoy your meal \ud83d\ude0b"];
   function place() {
     const pt = path.getPointAtLength(len * t), ctm = svg.getScreenCTM(), box = map.getBoundingClientRect();
     const p = svg.createSVGPoint(); p.x = pt.x; p.y = pt.y; const s = p.matrixTransform(ctm);

@@ -116,7 +116,7 @@
         </div>
         <div class="field"><label>{{ __('Area') }}</label>
           <select class="select" name="area">
-            @foreach(['Dubai Investment Park 2','Dubai Investment Park 1','Jebel Ali Industrial','Green Community','Other (we will call you)'] as $a)
+            @foreach(['Al Quoz Industrial Area 1','Al Quoz Industrial Area 2','Al Quoz Industrial Area 3','Al Quoz Industrial Area 4','Other (we will call you)'] as $a)
               <option {{ old('area')===$a ? 'selected' : '' }}>{{ $a }}</option>
             @endforeach
           </select>

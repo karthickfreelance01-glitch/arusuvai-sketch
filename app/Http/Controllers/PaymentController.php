@@ -91,7 +91,7 @@ class PaymentController extends Controller
                     'currency'     => config('arusuvai.stripe.currency'),
                     'unit_amount'  => (int) round($total * 100),
                     'product_data' => [
-                        'name'        => 'Arusuvai Mess – ' . $plan['name'] . ' (30 days)',
+                        'name'        => 'Arusuvai Star Restaurant LLC – ' . $plan['name'] . ' (30 days)',
                         'description' => $summary['schedule'] . ' · starts ' . $summary['start'],
                     ],
                 ],

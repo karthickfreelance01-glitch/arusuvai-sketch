@@ -2,8 +2,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#0e3b22">
-<title>@yield('title', __('30 Days Meal Plan')) · Arusuvai Mess</title>
-<meta name="description" content="{{ __('Affordable, fresh & homely Tamil Nadu and Kerala meals delivered daily in Dubai Investment Park 2.') }}">
+<title>@yield('title', __('30 Days Meal Plan')) · Arusuvai Star Restaurant LLC</title>
+<meta name="description" content="{{ __('Affordable, fresh & homely Tamil Nadu and Kerala meals delivered daily in Al Quoz, Dubai.') }}">
 <link rel="icon" href="{{ asset('assets/img/logo.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

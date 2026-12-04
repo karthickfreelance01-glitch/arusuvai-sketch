@@ -53,7 +53,7 @@
   </div>
   <div class="card">
     <div class="card-h"><h3>🛵 {{ __('Riders on route') }}</h3><a href="{{ route('admin.deliveries') }}">{{ __('Live map') }} →</a></div>
-    @foreach([['MA','Mohammed Ashraf','Camp Zone A',38,'#2b78c4',82],['SR','Suresh Raj','DIP 2 Block C',42,'#c73a1d',55],['VK','Vinod Kumar','Green Community',27,'#17603a',30],['AJ','Ajith Joseph','Jebel Ali Ind.',31,'#ee7a1b',12]] as $r)
+    @foreach([['MA','Mohammed Ashraf','Camp Zone A',38,'#2b78c4',82],['SR','Suresh Raj','Al Quoz Ind. 1',42,'#c73a1d',55],['VK','Vinod Kumar','Al Quoz Ind. 2',27,'#17603a',30],['AJ','Ajith Joseph','Al Quoz Ind. 3',31,'#ee7a1b',12]] as $r)
       <div class="setrow"><div class="who" style="flex:1"><span class="av" style="background:{{ $r[4] }}">{{ $r[0] }}</span><div><b>{{ $r[1] }}</b><small>{{ $r[2] }} · {{ $r[3] }} {{ __('drops') }}</small><div class="progress" style="height:6px;margin-top:6px;width:140px"><span style="width:{{ $r[5] }}%"></span></div></div></div><b>{{ $r[5] }}%</b></div>
     @endforeach
   </div>

@@ -33,7 +33,7 @@
   <div class="dgrid" style="align-content:start">
     <div class="phone">
       <div class="scr">
-        <div class="wa-h"><img src="{{ asset('assets/img/logo.png') }}" alt="" style="width:34px;height:34px;border-radius:50%;background:#fff"><div><b style="font-size:14px">Arusuvai Mess</b><br><small style="opacity:.8">{{ __('Business account') }}</small></div></div>
+        <div class="wa-h"><img src="{{ asset('assets/img/logo.png') }}" alt="" style="width:34px;height:34px;border-radius:50%;background:#fff"><div><b style="font-size:14px">Arusuvai Star Restaurant LLC</b><br><small style="opacity:.8">{{ __('Business account') }}</small></div></div>
         <div class="bubble" id="preview"></div>
         <div class="bubble" style="align-self:flex-end;background:#dcf8c6;border-radius:12px 12px 2px 12px">{{ __('3 meals, Mon–Sat from Monday please') }} 🙏</div>
       </div>
@@ -51,9 +51,9 @@
 <script>
 (() => {
   const tpl = {
-    welcome: `Hi 👋\n\nThank you for contacting Arusuvai Mess 🍽️\n\nWe are happy to serve you with our 30 Days Meal Plan – Affordable, Fresh & Homely Food.\n\n📌 Our Plans:\n🥘 1 Time Meal – Starting from 220 AED\n🥘 2 Times Meals – Starting from 280 AED\n🥘 3 Times Meals – Starting from 350 AED\n\n📝 Service Registration:\n{{ url('/book-now') }}\n\n🔄 Menu Change:\n{{ url('/meal-change') }}\n\n📖 View Menu:\n{{ url('/menu') }}\n\n📍 Location: {{ $b['location'] }}\n📞 Payment & Customer Support: {{ $b['support'] }}\n🚚 Delivery Enquiries: {{ $b['delivery'] }}\n\n💳 Note: One month payment should be made in advance at the time of registration.\n\nPlease let us know your preferred meal plan and starting date. We look forward to serving you 😊`,
+    welcome: `Hi 👋\n\nThank you for contacting Arusuvai Star Restaurant LLC 🍽️\n\nWe are happy to serve you with our 30 Days Meal Plan – Affordable, Fresh & Homely Food.\n\n📌 Our Plans:\n🥘 1 Time Meal – Starting from 220 AED\n🥘 2 Times Meals – Starting from 280 AED\n🥘 3 Times Meals – Starting from 350 AED\n\n📝 Service Registration:\n{{ url('/book-now') }}\n\n🔄 Menu Change:\n{{ url('/meal-change') }}\n\n📖 View Menu:\n{{ url('/menu') }}\n\n📍 Location: {{ $b['location'] }}\n📞 Payment & Customer Support: {{ $b['support'] }}\n🚚 Delivery Enquiries: {{ $b['delivery'] }}\n\n💳 Note: One month payment should be made in advance at the time of registration.\n\nPlease let us know your preferred meal plan and starting date. We look forward to serving you 😊`,
     renew: `Hi {name} 👋\n\nYour Arusuvai 30 Days Meal Plan ends on {date}.\n\nRenew now in one tap and earn 200 bonus points 🏆\n{{ url('/book-now') }}\n\nThank you for eating with us 🍃`,
-    delivery: `Hi {name},\n\nSorry! Your lunch is running about 10 minutes late due to traffic on DIP 2 road 🛵\n\nTrack live: {{ url('/account/track') }}\n\nFor help call {{ $b['delivery'] }}`,
+    delivery: `Hi {name},\n\nSorry! Your lunch is running about 10 minutes late due to traffic on Al Quoz road 🛵\n\nTrack live: {{ url('/account/track') }}\n\nFor help call {{ $b['delivery'] }}`,
     bday: `Happy Birthday {name}! 🎂🎉\n\nA free payasam is coming with your lunch today, and you get 20% off your next month with code BDAY20.\n\n{{ url('/book-now') }}`,
   };
   const msg = document.getElementById('msg'), pv = document.getElementById('preview'), sel = document.getElementById('tpl');

@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Arusuvai Mess – static sketch routes
+| Arusuvai Star Restaurant LLC – static sketch routes
 |--------------------------------------------------------------------------
 | Pages are static Blade views fed from config/arusuvai.php.
 | Only the Stripe checkout talks to an external service.

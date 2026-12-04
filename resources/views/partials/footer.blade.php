@@ -3,8 +3,8 @@
   <div class="container">
     <div class="grid">
       <div>
-        <a href="{{ route('home') }}" class="brand"><img src="{{ asset('assets/img/logo.png') }}" alt=""><span>Arusuvai Mess<small>{{ $b['tagline'] }}</small></span></a>
-        <p>{{ __('Affordable, fresh & homely Tamil Nadu and Kerala meals delivered daily in Dubai Investment Park 2.') }}</p>
+        <a href="{{ route('home') }}" class="brand"><img src="{{ asset('assets/img/logo.png') }}" alt=""><span>Arusuvai Star Restaurant LLC<small>{{ $b['tagline'] }}</small></span></a>
+        <p>{{ __('Affordable, fresh & homely Tamil Nadu and Kerala meals delivered daily in Al Quoz, Dubai.') }}</p>
         <div class="pay-logos"><span>VISA</span><span>Mastercard</span><span>Apple Pay</span><span>G Pay</span><span>stripe</span></div>
       </div>
       <div>
@@ -27,11 +27,11 @@
         <a href="tel:{{ $b['support'] }}">📞 {{ __('Payment & Support') }}: {{ $b['support'] }}</a>
         <a href="tel:{{ $b['delivery'] }}">🚚 {{ __('Delivery') }}: {{ $b['delivery'] }}</a>
         <a href="https://wa.me/{{ $b['whatsapp'] }}" target="_blank" rel="noopener">💬 WhatsApp</a>
-        <a href="#">📍 {{ $b['location'] }}, Dubai</a>
+        <a href="#">📍 {{ $b['address'] }}</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© {{ date('Y') }} Arusuvai Mess. {{ __('All rights reserved.') }}</span>
+      <span>© {{ date('Y') }} Arusuvai Star Restaurant LLC. {{ __('All rights reserved.') }}</span>
       <span>{{ __('Made with love, spice & banana leaves') }} 🍃</span>
     </div>
   </div>

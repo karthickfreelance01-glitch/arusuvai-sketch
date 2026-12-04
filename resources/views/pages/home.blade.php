@@ -130,7 +130,7 @@
 <section class="section bg-paper">
   <div class="container">
     <div class="section-head center reveal">
-      <span class="eyebrow">{{ __('More than a mess') }}</span>
+      <span class="eyebrow">{{ __('More than a restaurant') }}</span>
       <h2>{{ __('Everything you need, in one simple app') }}</h2>
     </div>
     <div class="bento">
@@ -213,7 +213,7 @@
 <section class="section bg-paper">
   <div class="container">
     <div class="section-head center reveal">
-      <span class="eyebrow">{{ __('Loved in DIP 2') }}</span>
+      <span class="eyebrow">{{ __('Loved in Al Quoz') }}</span>
       <h2>{{ __('Tastes like home, they say') }}</h2>
     </div>
     <div class="quotes">
@@ -230,7 +230,7 @@
     <div class="section-head center reveal"><span class="eyebrow">FAQ</span><h2>{{ __('Questions? We have answers.') }}</h2></div>
     <div class="faq reveal">
       <details open><summary>{{ __('How do I pay for my plan?') }}</summary><p>{{ __('One month payment should be made in advance at the time of registration. Pay online by card, Apple Pay or Google Pay through our secure Stripe checkout, or contact us on 0566199944.') }}</p></details>
-      <details><summary>{{ __('Which areas do you deliver to?') }}</summary><p>{{ __('We deliver across Dubai Investment Park 2 and nearby camps and residences. For delivery enquiries call 0522047689.') }}</p></details>
+      <details><summary>{{ __('Which areas do you deliver to?') }}</summary><p>{{ __('We deliver across Al Quoz and nearby camps and residences. For delivery enquiries call 0522047689.') }}</p></details>
       <details><summary>{{ __('Can I change my meal?') }}</summary><p>{{ __('Yes. Use the Meal Change page or your dashboard to swap a meal or change the delivery location for the next day.') }}</p></details>
       <details><summary>{{ __('What if I want to stop early?') }}</summary><p>{{ __('Inform us 1 day in advance. Used days are charged at AED 8 / 13 / 17 per day for 1 / 2 / 3 meals, within the 30 days subscription.') }}</p></details>
     </div>
@@ -251,7 +251,7 @@
     <div class="contact-cards">
       <a class="cc" href="tel:{{ $b['support'] }}"><i>📞</i><div><small>{{ __('Payment & Customer Support') }}</small><b>{{ $b['support'] }}</b></div></a>
       <a class="cc" href="tel:{{ $b['delivery'] }}"><i>🚚</i><div><small>{{ __('Delivery Enquiries') }}</small><b>{{ $b['delivery'] }}</b></div></a>
-      <a class="cc" href="#"><i>📍</i><div><small>{{ __('Location') }}</small><b>{{ $b['location'] }}</b></div></a>
+      <a class="cc" href="#"><i>📍</i><div><small>{{ __('Location') }}</small><b>{{ $b['address'] }}</b></div></a>
     </div>
   </div>
 </section>

@@ -67,7 +67,7 @@ class ExportStatic extends Command
         }
 
         // Simple 404 that sends visitors home
-        File::put("$out/404.html", '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>Arusuvai Mess</title><a href="/">Arusuvai Mess</a>');
+        File::put("$out/404.html", '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>Arusuvai Star Restaurant LLC</title><a href="/">Arusuvai Star Restaurant LLC</a>');
 
         $this->info("Exported $count pages to " . $this->option('out') . '/');
         return self::SUCCESS;

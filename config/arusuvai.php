@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Arusuvai Mess – static sketch data
+| Arusuvai Star Restaurant LLC – static sketch data
 |--------------------------------------------------------------------------
 | Everything the sketch shows (plans, prices, menu, contacts, demo users)
 | lives here so the client can review and tweak without touching views.
@@ -13,9 +13,10 @@
 return [
 
     'brand' => [
-        'name'       => 'Arusuvai Mess',
+        'name'       => 'Arusuvai Star Restaurant LLC',
         'tagline'    => 'The Authentic Flavors of India',
-        'location'   => 'Dubai Investment Park 2',
+        'location'   => 'Al Quoz Industrial Area 1',
+        'address'    => 'Al Quoz Industrial Area 1, Opposite Al Khail Mall (Old Grand City Mall), Al Quoz, Dubai',
         'support'    => '0566199944',
         'delivery'   => '0522047689',
         'whatsapp'   => '971566199944',
@@ -155,7 +156,7 @@ return [
         'email'     => 'karthik@example.com',
         'room'      => 'Room 214',
         'building'  => 'Al Hamra Labour Residence',
-        'area'      => 'Dubai Investment Park 2',
+        'area'      => 'Al Quoz Industrial Area 1',
         'plan'      => 'three',
         'schedule'  => 'mon-sat',
         'start'     => '2026-11-03',

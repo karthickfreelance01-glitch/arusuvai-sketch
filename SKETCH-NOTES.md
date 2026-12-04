@@ -1,4 +1,4 @@
-# Arusuvai Mess – static sketch
+# Arusuvai Star Restaurant LLC – static sketch
 
 Static Laravel 10 demo for client review. All content comes from `config/arusuvai.php`
 (plans, prices, weekly menu, contacts, demo customer). No database needed.

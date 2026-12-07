@@ -11,7 +11,8 @@
     <div class="ticker">
       <span>🍃 {{ __('Fresh & homely food, cooked daily') }}</span>
       <span class="hide-sm">📍 {{ $b['location'] }}</span>
-      <span class="hide-sm">🎁 {{ __('Use code') }} <a href="{{ route('book') }}">WELCOME10</a> {{ __('for 10% off your first month') }}</span>
+      @php try { $promo = \App\Models\Coupon::where('active', true)->orderBy('id')->get()->first->isUsable(); } catch (\Throwable $e) { $promo = null; } @endphp
+      @if($promo)<span class="hide-sm">🎁 {{ __('Use code') }} <a href="{{ route('book') }}?coupon={{ $promo->code }}">{{ $promo->code }}</a> — {{ $promo->label ?: ($promo->type === 'percent' ? $promo->value.'% off' : 'AED '.$promo->value.' off') }}</span>@endif
     </div>
     <div class="flex">
       <span class="hide-sm">📞 {{ __('Support') }}: <a href="tel:{{ $b['support'] }}">{{ $b['support'] }}</a></span>
@@ -31,11 +32,14 @@
       <a href="{{ route('home') }}#plans">{{ __('Plans') }}</a>
       <a href="{{ route('menu') }}" class="{{ request()->routeIs('menu') ? 'active' : '' }}">{{ __('Menu') }}</a>
       <a href="{{ route('meal-change') }}" class="{{ request()->routeIs('meal-change') ? 'active' : '' }}">{{ __('Meal Change') }}</a>
-      <a href="{{ route('account.track') }}">{{ __('Track Order') }}</a>
     </nav>
     <div class="nav-actions">
       @include('partials.lang')
-      <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">{{ __('Login') }}</a>
+      @auth
+        <a href="{{ auth()->user()->is_admin ? route('admin.home') : route('account.home') }}" class="btn btn-ghost btn-sm">👤 {{ __('My Account') }}</a>
+      @else
+        <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">{{ __('Login') }}</a>
+      @endauth
       <a href="{{ route('book') }}" class="btn btn-spice btn-sm">{{ __('Book Now') }} <span class="arrow">→</span></a>
       <button class="burger" data-burger aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
     </div>
@@ -46,8 +50,7 @@
   <a href="{{ route('home') }}#plans">{{ __('Plans') }}</a>
   <a href="{{ route('menu') }}">{{ __('Menu') }}</a>
   <a href="{{ route('meal-change') }}">{{ __('Meal Change') }}</a>
-  <a href="{{ route('account.track') }}">{{ __('Track Order') }}</a>
-  <a href="{{ route('login') }}">{{ __('Login') }}</a>
+  @auth<a href="{{ auth()->user()->is_admin ? route('admin.home') : route('account.home') }}">{{ __('My Account') }}</a>@else<a href="{{ route('login') }}">{{ __('Login') }}</a>@endauth
   <a href="{{ route('book') }}" class="btn btn-spice btn-block" style="margin-top:16px;color:#fff">{{ __('Book Now') }}</a>
 </div>
 

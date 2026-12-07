@@ -16,11 +16,13 @@
       </div>
       <div>
         <h4>{{ __('Account') }}</h4>
-        <a href="{{ route('login') }}">{{ __('Login') }}</a>
-        <a href="{{ route('register') }}">{{ __('Register') }}</a>
-        <a href="{{ route('account.home') }}">{{ __('My Dashboard') }}</a>
-        <a href="{{ route('account.rewards') }}">{{ __('Rewards') }}</a>
-        <a href="{{ route('admin.home') }}">{{ __('Admin Panel') }}</a>
+        @auth
+          <a href="{{ route('account.home') }}">{{ __('My Dashboard') }}</a>
+          @if(auth()->user()->is_admin)<a href="{{ route('admin.home') }}">{{ __('Admin Panel') }}</a>@endif
+        @else
+          <a href="{{ route('login') }}">{{ __('Login') }}</a>
+          <a href="{{ route('register') }}">{{ __('Register') }}</a>
+        @endauth
       </div>
       <div>
         <h4>{{ __('Contact') }}</h4>

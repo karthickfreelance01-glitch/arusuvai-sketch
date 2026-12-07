@@ -1,6 +1,6 @@
 @extends('layouts.site')
 @section('title', __('Weekly Menu'))
-@php $menu = config('arusuvai.menu'); $slots = config('arusuvai.meal_slots'); $today = now()->format('l'); @endphp
+@php $menu = \App\Support\Menu::week(); $slots = config('arusuvai.meal_slots'); $today = now()->format('l'); @endphp
 
 @section('content')
 <section class="page-hero kolam">
@@ -31,13 +31,21 @@
         <a href="{{ route('meal-change') }}" class="btn btn-ghost btn-sm">🔄 {{ __('Change meal') }}</a>
       </div>
       <div class="mini-menu">
-        @foreach($meals as $slot => $m)
-          <div class="mm" data-region="{{ $m[2] }}">
-            <img src="{{ asset('assets/img/'.$m[1]) }}" alt="" loading="lazy">
-            <div><small>{{ $slots[$slot]['icon'] }} {{ __($slots[$slot]['label']) }} · {{ $slots[$slot]['time'] }}</small><b>{{ $m[0] }}</b>
-              <span class="pill {{ $m[2]==='KL' ? 'gold' : '' }}" style="margin-top:8px">{{ $m[2]==='KL' ? __('Kerala') : __('Tamil Nadu') }}</span></div>
+        @foreach($meals as $slot => $dishes)
+          @continue(empty($dishes))
+          @php $m = $dishes[0]; $more = array_slice($dishes, 1); @endphp
+          <div class="mm" data-region="{{ $m['region'] }}">
+            <img src="{{ $m['image'] }}" alt="" loading="lazy">
+            <div><small>{{ $slots[$slot]['icon'] }} {{ __($slots[$slot]['label']) }} · {{ $slots[$slot]['time'] }}</small><b>{{ $m['name'] }}</b>
+              <div class="flex wrap" style="gap:6px;margin-top:8px">
+                <span class="pill {{ $m['region']==='KL' ? 'gold' : '' }}">{{ $m['region']==='KL' ? __('Kerala') : __('Tamil Nadu') }}</span>
+                @if($m['food_type'] === 'nonveg')<span class="pill red">{{ __('Non-Veg') }}</span>@endif
+              </div>
+              @if($more)<small class="mm-more">{{ __('Or choose') }}: {{ collect($more)->pluck('name')->implode(' · ') }}</small>@endif
+            </div>
           </div>
         @endforeach
+        @if(collect($meals)->flatten(1)->isEmpty())<p class="muted">{{ __('Menu coming soon.') }}</p>@endif
       </div>
     </div>
   @endforeach

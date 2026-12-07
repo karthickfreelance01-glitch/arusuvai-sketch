@@ -1,15 +1,24 @@
-# Arusuvai Star Restaurant LLC – static sketch
+# Arusuvai Star Restaurant LLC
 
-Static Laravel 10 demo for client review. All content comes from `config/arusuvai.php`
-(plans, prices, weekly menu, contacts, demo customer). No database needed.
+Laravel 10 site with a MySQL database (`arusuvai_db`). Login and register use email + password.
+Plans & prices live in the `plans` table (Admin → Plans & Prices). Menu, contacts and the sample
+subscription shown on the customer pages still come from `config/arusuvai.php`.
 
-## Run
-    php artisan serve        # or http://localhost/arusuvai-sketch/public on XAMPP
+## Setup
+    # 1. create an empty database arusuvai_db in phpMyAdmin
+    # 2. set ADMIN_EMAIL / ADMIN_PASSWORD in .env
+    php artisan migrate --seed   # creates tables, the 3 meal plans and the admin login
+    php artisan serve            # or http://localhost/arusuvai-sketch/public on XAMPP
+
+Admin logs in at /login with ADMIN_EMAIL / ADMIN_PASSWORD and lands on /admin.
+Customers register at /register; /account needs a login, /admin needs users.is_admin = 1.
 
 ## Pages
 Public: `/`, `/menu`, `/book-now` (3-step wizard + Stripe), `/meal-change`, `/login`, `/register`
-Customer: `/account`, `/account/track`, `/account/subscription`, `/account/rewards`, `/account/notifications`, `/account/profile`
-Admin: `/admin`, `/admin/subscribers`, `/admin/deliveries`, `/admin/menu`, `/admin/payments`, `/admin/marketing`, `/admin/notifications`
+Customer: `/account`, `/account/subscription`, `/account/notifications`, `/account/profile`
+Admin: `/admin`, `/admin/subscribers`, `/admin/plans` (plans & prices CRUD), `/admin/menu`, `/admin/payments`, `/admin/marketing`, `/admin/notifications`
+
+Plans edited in Admin → Plans & Prices are saved in the `plans` table.
 
 ## Stripe
 Add to `.env` (test keys from dashboard.stripe.com → Developers → API keys):
@@ -20,31 +29,12 @@ Add to `.env` (test keys from dashboard.stripe.com → Developers → API keys):
 
 Then `php artisan config:clear`. Without STRIPE_SECRET the checkout runs in demo mode.
 Test card: 4242 4242 4242 4242, any future date, any CVC.
-Price is always recalculated on the server (PaymentController). Coupons: WELCOME10, BDAY20, FRIEND50.
+Price is always recalculated on the server (PaymentController). Coupons: WELCOME10, BDAY20.
 
 ## Languages
 English, Tamil, Malayalam, Hindi via `lang/ta.json`, `lang/ml.json`, `lang/hi.json`
 (switch: `/lang/{en|ta|ml|hi}`). Any string not in the file falls back to English.
 
-## Static deploy (Render Static Site)
-Render static sites can't run PHP, so the site is exported to plain HTML:
-
-    php artisan export:static      # writes ./dist  (English at /, Tamil /ta, Malayalam /ml, Hindi /hi)
-
-Commit and push `dist/`, then on Render: Build Command `echo "prebuilt"`, Publish Directory `dist`.
-Re-run the export and push again whenever you change a page.
-
-Stripe on the static site uses **Payment Links** (no server needed). Create one per plan in
-Stripe Dashboard → Payment Links (currency AED, "Allow promotion codes" on, after-payment
-redirect to `https://YOUR-SITE/payment/success/?mode=paid`), then add to .env before exporting:
-
-    SITE_URL=https://arusuvai-sketch.onrender.com
-    STRIPE_LINK_3_MON_SUN=https://buy.stripe.com/...
-    STRIPE_LINK_3_MON_SAT=...
-    STRIPE_LINK_3_MON_FRI=...
-    STRIPE_LINK_2_MON_SUN=...
-    STRIPE_LINK_2_MON_SAT=...
-    STRIPE_LINK_2_MON_FRI=...
-    STRIPE_LINK_1_MON_SUN=...
-
-A plan without a link falls back to the demo success page.
+## Deploy (cPanel)
+Upload the project, point the domain to `public/`, create the MySQL database and user in cPanel,
+fill `.env` (DB_*, APP_URL, STRIPE_*, ADMIN_*), then run `php artisan migrate --seed --force`.

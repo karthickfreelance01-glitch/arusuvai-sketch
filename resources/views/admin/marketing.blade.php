@@ -1,61 +1,76 @@
 @extends('layouts.dash', ['role' => 'admin'])
-@section('title', __('Rewards & Offers'))
-@section('page_title', __('Rewards & Offers'))
-@section('page_sub', __('Loyalty programme, birthday offers & coupons'))
+@section('title', __('Offers & Coupons'))
+@section('page_title', __('Offers & Coupons'))
+@section('page_sub', __('Coupons used at checkout and birthday offers'))
+@php $c = $edit; @endphp
 @section('content')
-<div class="dgrid g4">
-  <div class="card kpi dark"><span class="ico">🏆</span><div class="lbl">{{ __('Members earning points') }}</div><div class="val">1,192</div><div class="delta">96% {{ __('of subscribers') }}</div></div>
-  <div class="card kpi"><span class="ico">🔁</span><div class="lbl">{{ __('Renewal rate') }}</div><div class="val">87%</div><div class="delta">↑ 9% {{ __('since rewards launch') }}</div></div>
-  <div class="card kpi"><span class="ico" style="background:var(--chilli-100)">🎂</span><div class="lbl">{{ __('Birthday offers sent') }}</div><div class="val">64</div><div class="delta">41 {{ __('redeemed') }}</div></div>
-  <div class="card kpi"><span class="ico" style="background:var(--turmeric-100)">👥</span><div class="lbl">{{ __('Referrals this month') }}</div><div class="val">58</div><div class="delta">AED 2,900 {{ __('given') }}</div></div>
-</div>
-
+@if ($errors->any())
+  <div class="alert">⚠️ {{ $errors->first() }}</div>
+@endif
 <div class="dgrid g3">
-  <div class="card">
-    <div class="card-h"><h3>🏆 {{ __('Loyalty tiers') }}</h3></div>
-    @foreach([['🍃','Green Leaf','0 – 999 pts','1x','var(--leaf-100)'],['🌿','Gold Leaf','1,000 – 1,999 pts','1.5x','var(--turmeric-100)'],['🌴','Platinum Leaf','2,000+ pts','2x + free Sadya','var(--sky-100)']] as $t)
-      <div class="setrow"><span style="width:44px;height:44px;border-radius:14px;background:{{ $t[4] }};display:grid;place-items:center;font-size:20px">{{ $t[0] }}</span><div><b>{{ $t[1] }}</b><small>{{ $t[2] }}</small></div><span class="pill">{{ $t[3] }}</span></div>
-    @endforeach
-    <div class="field" style="margin-top:14px"><label>{{ __('Points per meal') }}</label><input class="input" type="number" value="10"></div>
-  </div>
-  <div class="card bday">
-    <div class="card-h"><h3>🎂 {{ __('Birthday automation') }}</h3><label class="switch"><input type="checkbox" checked><span></span></label></div>
-    <div class="big">20% OFF</div>
-    <p style="color:#ffe1e6">{{ __('Sent automatically 3 days before the birthday via WhatsApp, with a free payasam on the day.') }}</p>
-    <div class="flex wrap"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">{{ __('Code') }}: BDAY20</span><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">+250 {{ __('pts') }}</span></div>
-    <div style="margin-top:18px;font-weight:700">🎈 23 {{ __('birthdays this week') }}</div>
-  </div>
-  <div class="card">
-    <div class="card-h"><h3>👥 {{ __('Referral programme') }}</h3><label class="switch"><input type="checkbox" checked><span></span></label></div>
-    <div class="row-2">
-      <div class="field"><label>{{ __('Friend gets') }}</label><div class="input-group"><span class="pre">AED</span><input value="50"></div></div>
-      <div class="field"><label>{{ __('Referrer gets') }}</label><div class="input-group"><input value="500"><span class="pre" style="border-right:0;border-left:1.5px solid var(--line-2)">pts</span></div></div>
-    </div>
-    <div class="setrow"><span>🥇</span><div><b>Senthil Kumar</b><small>9 {{ __('referrals') }}</small></div></div>
-    <div class="setrow"><span>🥈</span><div><b>Anoop Menon</b><small>6 {{ __('referrals') }}</small></div></div>
-  </div>
+  <div class="card kpi"><span class="ico">🎟️</span><div class="lbl">{{ __('Active coupons') }}</div><div class="val">{{ $coupons->filter->isUsable()->count() }}</div><div class="delta">{{ $coupons->sum('used_count') }} {{ __('times used') }}</div></div>
+  <div class="card kpi"><span class="ico">🔁</span><div class="lbl">{{ __('Renewal rate') }}</div><div class="val">{{ $renewalRate === null ? '—' : $renewalRate . '%' }}</div><div class="delta">{{ __('last 90 days') }}</div></div>
+  <div class="card kpi"><span class="ico" style="background:var(--turmeric-100)">🎁</span><div class="lbl">{{ __('Discounts this month') }}</div><div class="val">AED {{ number_format($discounts) }}</div></div>
 </div>
 
 <div class="dgrid g21">
   <div class="card">
-    <div class="card-h"><h3>🎟️ {{ __('Coupons') }}</h3><button class="btn btn-sm" data-toast="{{ __('Coupon created') }}|DIWALI15|🎟️">＋ {{ __('New coupon') }}</button></div>
+    <div class="card-h"><h3>🎟️ {{ __('Coupons') }}</h3><a href="{{ route('admin.marketing') }}#coupon-form" class="btn btn-sm">＋ {{ __('New coupon') }}</a></div>
+    @if($coupons->isEmpty())
+      <div class="notif-empty">{{ __('No coupons yet.') }}</div>
+    @else
     <div class="table-wrap">
       <table class="t">
-        <thead><tr><th>{{ __('Code') }}</th><th>{{ __('Offer') }}</th><th>{{ __('Used') }}</th><th>{{ __('Valid till') }}</th><th>{{ __('Status') }}</th></tr></thead>
+        <thead><tr><th>{{ __('Code') }}</th><th>{{ __('Offer') }}</th><th>{{ __('Used') }}</th><th>{{ __('Valid till') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
         <tbody>
-          @foreach([['WELCOME10','10% off first month','212 / ∞','31 Dec','Active'],['BDAY20','20% off birthday month','41 / ∞','—','Active'],['ONAM25','25% off Onam week','388 / 400','15 Sep','Ended'],['PONGAL15','15% off + free sweet','0 / 300','20 Jan','Scheduled'],['FRIEND50','AED 50 referral','58 / ∞','—','Active']] as $c)
-            <tr><td><code style="font-weight:800;background:var(--turmeric-50);padding:4px 8px;border-radius:6px">{{ $c[0] }}</code></td><td>{{ __($c[1]) }}</td><td>{{ $c[2] }}</td><td>{{ $c[3] }}</td><td><span class="pill {{ $c[4]==='Ended' ? 'grey' : ($c[4]==='Scheduled' ? 'sky' : '') }}">{{ __($c[4]) }}</span></td></tr>
+          @foreach($coupons as $cp)
+            <tr class="{{ $cp->isUsable() ? '' : 'plan-row-off' }}">
+              <td><code style="font-weight:800;background:var(--turmeric-50);padding:4px 8px;border-radius:6px">{{ $cp->code }}</code></td>
+              <td><b>{{ $cp->type === 'percent' ? $cp->value . '%' : 'AED ' . $cp->value }} {{ __('off') }}</b>@if($cp->label)<br><small class="muted">{{ $cp->label }}</small>@endif</td>
+              <td>{{ $cp->used_count }} / {{ $cp->max_uses ?: '∞' }}</td>
+              <td>{{ $cp->valid_until ? $cp->valid_until->format('d M Y') : '—' }}</td>
+              <td><span class="pill {{ $cp->isUsable() ? '' : 'grey' }}">{{ $cp->isUsable() ? __('Active') : ($cp->active ? __('Ended') : __('Off')) }}</span></td>
+              <td><div class="actions">
+                <a href="{{ route('admin.marketing', ['edit' => $cp->id]) }}#coupon-form" class="btn btn-ghost btn-xs">✏️</a>
+                <form method="POST" action="{{ route('admin.coupons.destroy', $cp) }}" class="inline-form" data-confirm="{{ __('Delete coupon :code?', ['code' => $cp->code]) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-xs" type="submit">🗑️</button></form>
+              </div></td>
+            </tr>
           @endforeach
         </tbody>
       </table>
     </div>
+    @endif
   </div>
-  <div class="card">
-    <div class="card-h"><h3>🪔 {{ __('Festival campaign') }}</h3></div>
-    <div class="field"><label>{{ __('Campaign') }}</label><select class="select"><option>Pongal Special (Jan)</option><option>Onam Sadya (Aug–Sep)</option><option>Diwali Sweets (Oct–Nov)</option><option>Vishu Kani (Apr)</option></select></div>
-    <div class="field"><label>{{ __('Audience') }}</label><select class="select"><option>{{ __('All active subscribers') }} (1,248)</option><option>{{ __('Expired in last 60 days') }} (312)</option><option>{{ __('Gold & Platinum members') }} (402)</option></select></div>
-    <div class="field"><label>{{ __('Offer') }}</label><input class="input" value="15% off + free Pongal sweet"></div>
-    <a href="{{ route('admin.notifications') }}" class="btn btn-spice btn-block">{{ __('Continue to message') }} →</a>
-  </div>
+  <form class="card" id="coupon-form" method="POST" action="{{ $c ? route('admin.coupons.update', $c) : route('admin.coupons.store') }}">
+    @csrf @if($c) @method('PUT') @endif
+    <div class="card-h"><h3>{{ $c ? '✏️ ' . $c->code : '＋ ' . __('New coupon') }}</h3>@if($c)<a href="{{ route('admin.marketing') }}">{{ __('Cancel') }}</a>@endif</div>
+    <div class="field"><label>{{ __('Code') }} *</label><input class="input" name="code" value="{{ old('code', $c->code ?? '') }}" required maxlength="30" style="text-transform:uppercase" placeholder="DIWALI15"></div>
+    <div class="row-2">
+      <div class="field"><label>{{ __('Type') }}</label><select class="select" name="type"><option value="percent" {{ old('type', $c->type ?? 'percent') === 'percent' ? 'selected' : '' }}>% {{ __('off') }}</option><option value="fixed" {{ old('type', $c->type ?? '') === 'fixed' ? 'selected' : '' }}>AED {{ __('off') }}</option></select></div>
+      <div class="field"><label>{{ __('Value') }} *</label><input class="input" type="number" min="1" name="value" value="{{ old('value', $c->value ?? '') }}" required></div>
+    </div>
+    <div class="field"><label>{{ __('Description') }}</label><input class="input" name="label" value="{{ old('label', $c->label ?? '') }}" maxlength="120" placeholder="{{ __('15% off for Diwali') }}"></div>
+    <div class="row-2">
+      <div class="field"><label>{{ __('Max uses') }}</label><input class="input" type="number" min="1" name="max_uses" value="{{ old('max_uses', $c->max_uses ?? '') }}" placeholder="∞"></div>
+      <div class="field"><label>{{ __('Valid till') }}</label><input class="input" type="date" name="valid_until" value="{{ old('valid_until', optional($c?->valid_until)->toDateString()) }}"></div>
+    </div>
+    <label class="check" style="margin-bottom:16px"><input type="checkbox" name="active" value="1" {{ old('active', $c->active ?? true) ? 'checked' : '' }}> <span>{{ __('Active') }}</span></label>
+    <button class="btn btn-spice btn-block" type="submit">{{ $c ? __('Save changes') : __('Create coupon') }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>🎂 {{ __('Upcoming birthdays (30 days)') }}</h3>@php $bt = \App\Models\MessageTemplate::where('name', 'like', '%irthday%')->first(); @endphp</div>
+  @forelse($birthdays as $u)
+    @php $s = $u->subscriptions()->first(); $msg = $bt ? $bt->render($s) : ''; @endphp
+    <div class="setrow"><span style="font-size:20px">🎈</span><div><b>{{ $u->name }}</b><small>{{ $u->next_birthday->format('D d M') }} · {{ $u->next_birthday->isToday() ? __('Today!') : $u->next_birthday->diffForHumans() }}</small></div>
+      @if($u->whatsapp || $u->phone)<a class="wa-link" target="_blank" rel="noopener" href="https://wa.me/{{ preg_replace('/\D/', '', $u->whatsapp ?: $u->phone) }}?text={{ rawurlencode($msg) }}">💬 {{ __('Send wish') }}</a>@endif
+    </div>
+  @empty
+    <div class="notif-empty">{{ __('No birthdays in the next 30 days. Customers add their birthday in their profile.') }}</div>
+  @endforelse
 </div>
 @endsection
+@push('scripts')
+<script>document.querySelectorAll('[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));</script>
+@endpush

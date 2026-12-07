@@ -3,9 +3,13 @@
 
 @php
   $b = config('arusuvai.brand');
-  $plans = config('arusuvai.plans');
+  $plans = \App\Support\PlanStore::active();
+  $planColors = ['turmeric' => ['gold', 'rgba(244,180,26,.2)'], 'leaf' => ['', 'var(--leaf-100)'], 'sky' => ['sky', 'var(--sky-100)'], 'chilli' => ['red', 'var(--chilli-100)']];
   $schedules = config('arusuvai.schedules');
-  $menu = config('arusuvai.menu');
+  $menu = \App\Support\Menu::week();
+  $menuJs = collect($menu)->map(fn ($slots) => collect($slots)->filter()->map(fn ($dishes) => [$dishes[0]['name'], $dishes[0]['image'], $dishes[0]['region']]))->all();
+  $minPrice = collect($plans)->flatMap(fn ($p) => $p['prices'])->min() ?? 0;
+  $rates = collect($plans)->sortBy('meals')->map(fn ($p) => $p['early_stop']);
   $slots = config('arusuvai.meal_slots');
   $today = now()->format('l');
 @endphp
@@ -35,10 +39,10 @@
     <div class="hero-visual reveal d2">
       <div class="leaf-under"></div>
       <div class="plate"><img src="{{ asset('assets/img/dosa.jpg') }}" alt="Dosa thali"></div>
-      <div class="price-burst"><div><small>{{ __('from') }}</small><b>220</b><small>AED / {{ __('month') }}</small></div></div>
+      <div class="price-burst"><div><small>{{ __('from') }}</small><b>{{ $minPrice }}</b><small>AED / {{ __('month') }}</small></div></div>
       <div class="orbit o1"><img src="{{ asset('assets/img/s-payasam.jpg') }}" alt=""><div>{{ __('Sunday Sadya') }}<small>{{ __('with payasam') }}</small></div></div>
       <div class="orbit o2"><img src="{{ asset('assets/img/d-sambar.jpg') }}" alt=""><div>{{ __('Hot sambar') }}<small>{{ __('cooked fresh daily') }}</small></div></div>
-      <div class="orbit o3"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--leaf-100);font-size:22px">🛵</span><div>{{ __('Out for delivery') }}<small>{{ __('Arriving in 12 min') }}</small></div></div>
+      <div class="orbit o3"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--leaf-100);font-size:22px">🛵</span><div>{{ __('Delivered daily') }}<small>{{ __('Breakfast, lunch & dinner') }}</small></div></div>
     </div>
   </div>
 </section>
@@ -60,26 +64,30 @@
       <span class="eyebrow">{{ __('30 Days Meal Plan') }}</span>
       <h2>{{ __('Pick a plan that fits your week') }}</h2>
       <p>{{ __('One month payment in advance. Choose the days you need — we cook, pack and deliver.') }}</p>
-      <div class="seg" id="sched-seg" style="margin-top:14px">
-        <span class="thumb"></span>
-        @foreach($schedules as $key => $s)
-          <button type="button" data-value="{{ $key }}" class="{{ $loop->first ? 'on' : '' }}">{{ __($s['label']) }}</button>
-        @endforeach
-      </div>
     </div>
 
     <div class="plans">
-      @foreach(['one','three','two'] as $k)
-        @php $p = $plans[$k]; $ico = ['one'=>['🍛','var(--sky-100)'],'two'=>['🍱','var(--leaf-100)'],'three'=>['🌿','rgba(244,180,26,.2)']][$k]; @endphp
-        <article class="plan {{ $k === 'three' ? 'featured' : '' }} reveal d{{ $loop->iteration }}" data-plan="{{ $k }}">
-          <span class="pill {{ $k==='three' ? 'gold' : ($k==='two' ? '' : 'sky') }} tag">{{ __($p['badge']) }}</span>
-          <div class="icon" style="background:{{ $ico[1] }}">{{ $ico[0] }}</div>
+      @foreach($plans as $k => $p)
+        @php $pc = $planColors[$p['color'] ?? 'leaf'] ?? $planColors['leaf']; $feat = !empty($p['featured']); @endphp
+        <article class="plan {{ $feat ? 'featured' : '' }} reveal d{{ min($loop->iteration, 4) }}" data-plan="{{ $k }}">
+          @if(!empty($p['badge']))<span class="pill {{ $pc[0] }} tag">{{ __($p['badge']) }}</span>@endif
+          <div class="icon" style="background:{{ $pc[1] }}">{{ $p['icon'] ?? '🍛' }}</div>
           <h3>{{ __($p['name']) }}</h3>
           <div class="sub">{{ __($p['subtitle']) }}</div>
-          <div class="price"><span class="cur">AED</span><span class="amt">{{ reset($p['prices']) }}</span></div>
-          <div class="per" data-per>{{ __('per month') }} · <b>{{ __('Early stop') }}: AED {{ $p['early_stop'] }}/{{ __('day') }}</b></div>
-          <ul>@foreach($p['perks'] as $perk)<li>{{ __($perk) }}</li>@endforeach</ul>
-          <a href="{{ route('book') }}?plan={{ $k }}" class="btn {{ $k==='three' ? 'btn-gold' : 'btn-ghost' }} btn-block" data-book>{{ __('Choose this plan') }} <span class="arrow">→</span></a>
+          <div class="prices">
+            @foreach($schedules as $sk => $s)
+              @if(isset($p['prices'][$sk]))
+                <a href="{{ route('book') }}?plan={{ $k }}&schedule={{ $sk }}" class="pr">
+                  <small>{{ __($s['label']) }}</small>
+                  <b><span>AED</span>{{ $p['prices'][$sk] }}</b>
+                  <em>{{ $s['short'] }}</em>
+                </a>
+              @endif
+            @endforeach
+          </div>
+          <div class="per">{{ __('per month') }} · <b>{{ __('Early stop') }}: AED {{ $p['early_stop'] }}/{{ __('day') }}</b></div>
+          <ul>@foreach($p['perks'] ?? [] as $perk)<li>{{ __($perk) }}</li>@endforeach</ul>
+          <a href="{{ route('book') }}?plan={{ $k }}" class="btn {{ $feat ? 'btn-gold' : 'btn-ghost' }} btn-block">{{ __('Choose this plan') }} <span class="arrow">→</span></a>
         </article>
       @endforeach
     </div>
@@ -102,7 +110,7 @@
       <div class="step reveal d1"><span class="ico">📝</span><h3>{{ __('Register') }}</h3><p>{{ __('Sign up with your mobile number or email in under a minute.') }}</p></div>
       <div class="step reveal d2"><span class="ico">🍽️</span><h3>{{ __('Choose your plan') }}</h3><p>{{ __('Pick 1, 2 or 3 meals and the days of the week you need.') }}</p></div>
       <div class="step reveal d3"><span class="ico">💳</span><h3>{{ __('Pay online') }}</h3><p>{{ __('Pay the month in advance securely with Stripe.') }}</p></div>
-      <div class="step reveal d4"><span class="ico">🛵</span><h3>{{ __('Track & enjoy') }}</h3><p>{{ __('Get live delivery updates and earn rewards with every meal.') }}</p></div>
+      <div class="step reveal d4"><span class="ico">🛵</span><h3>{{ __('Enjoy your meals') }}</h3><p>{{ __('Hot, homely food delivered to your door every day.') }}</p></div>
     </div>
   </div>
 </section>
@@ -135,21 +143,16 @@
     </div>
     <div class="bento">
       <div class="tile t-a reveal">
-        <div class="ico" style="background:rgba(255,255,255,.1)">📍</div>
-        <h3>{{ __('Live delivery tracking') }}</h3>
-        <p>{{ __('See when your food is cooked, packed and on the way. Know exactly when to step out of your room.') }}</p>
-        <a href="{{ route('account.track') }}" class="btn btn-gold" style="margin-top:22px">{{ __('Try the tracker') }} <span class="arrow">→</span></a>
-        <div class="track-mini">
-          <div class="map">
-            <svg viewBox="0 0 400 170" width="100%" height="100%"><path d="M0 120 H400 M0 60 H400 M90 0 V170 M250 0 V170" stroke="#fff" stroke-width="14"/><path d="M40 140 C 120 140, 120 60, 200 60 S 300 30, 350 40" stroke="#ee7a1b" stroke-width="4" fill="none" stroke-dasharray="8 8"/><circle cx="40" cy="140" r="9" fill="#17603a"/><circle cx="350" cy="40" r="9" fill="#c73a1d"/><circle cx="200" cy="60" r="14" fill="#ee7a1b"/><text x="193" y="66" font-size="14">🛵</text></svg>
-          </div>
-          <div class="row"><div><small class="muted" style="font-weight:700">{{ __('Arriving in') }}</small><div class="eta">12 min</div></div><span class="pill"><span class="dot"></span> {{ __('On the way') }}</span></div>
-        </div>
+        <div class="ico" style="background:rgba(255,255,255,.1)">🍛</div>
+        <h3>{{ __('Fresh, home-style meals') }}</h3>
+        <p>{{ __('Tamil Nadu and Kerala dishes cooked fresh in our Al Quoz kitchen every day.') }}</p>
+        <a href="{{ route('menu') }}" class="btn btn-gold" style="margin-top:22px">{{ __('See the menu') }} <span class="arrow">→</span></a>
+        <div class="kitchen-mini"><img src="{{ asset('assets/img/sadya.jpg') }}" alt="Kerala sadya"></div>
       </div>
       <div class="tile t-b reveal d1">
-        <div class="ico" style="background:rgba(255,255,255,.4)">🏆</div>
-        <h3>{{ __('Rewards') }}</h3>
-        <p>{{ __('Earn points on every meal, refer friends and redeem free meals.') }}</p>
+        <div class="ico" style="background:rgba(255,255,255,.4)">💳</div>
+        <h3>{{ __('Easy payments') }}</h3>
+        <p>{{ __('Pay the month in advance securely online.') }}</p>
       </div>
       <div class="tile t-c reveal d2">
         <div class="ico" style="background:rgba(255,255,255,.15)">🎂</div>
@@ -188,8 +191,8 @@
       <div class="l">
         <div class="label" style="margin-bottom:10px">{{ __('Your plan') }}</div>
         <div class="opts c3" style="margin-bottom:26px">
-          @foreach(['one','two','three'] as $k)
-            <label class="opt"><input type="radio" name="calc-plan" value="{{ $k }}" {{ $k==='three' ? 'checked' : '' }}><div class="box"><span class="t">{{ $plans[$k]['meals'] }} {{ $plans[$k]['meals'] > 1 ? __('Meals') : __('Meal') }}</span><span class="s">AED {{ $plans[$k]['early_stop'] }}/{{ __('day') }}</span></div></label>
+          @foreach($plans as $k => $cp)
+            <label class="opt"><input type="radio" name="calc-plan" value="{{ $k }}" {{ $loop->first ? 'checked' : '' }}><div class="box"><span class="t">{{ __($cp['name']) }}</span><span class="s">AED {{ $plans[$k]['early_stop'] }}/{{ __('day') }}</span></div></label>
           @endforeach
         </div>
         <div class="flex between"><span class="label">{{ __('Days used before stopping') }}</span><b id="calc-days-lbl" style="font-family:var(--f-display);font-size:26px">10</b></div>
@@ -200,7 +203,7 @@
         <span class="muted" style="font-weight:700">{{ __('Estimated refund') }}</span>
         <div class="big-num">AED <span id="calc-refund">0</span></div>
         <div class="calc-rows">
-          <div><span>{{ __('Monthly plan (Mon–Sun)') }}</span><span id="calc-paid">0</span></div>
+          <div><span>{{ __('Monthly plan (with Sunday)') }}</span><span id="calc-paid">0</span></div>
           <div><span>{{ __('Used days × per-day rate') }}</span><span id="calc-used">0</span></div>
         </div>
         <p class="muted" style="font-size:13px;margin-top:16px">{{ __('Applies within the 30 days subscription. Final amount confirmed by our team.') }}</p>
@@ -219,7 +222,7 @@
     <div class="quotes">
       <div class="quote reveal d1"><div class="stars">★★★★★</div><p>“{{ __('The sambar and poriyal taste exactly like my amma\'s cooking. Delivery is always on time before my shift.') }}”</p><div class="who"><span style="background:#c73a1d">SK</span><div><b>Senthil Kumar</b><br><small class="muted">{{ __('3 Meals Plan · 8 months') }}</small></div></div></div>
       <div class="quote reveal d2"><div class="stars">★★★★★</div><p>“{{ __('Sunday sadya is the highlight of my week! Very clean packing and the price is very fair.') }}”</p><div class="who"><span style="background:#17603a">AM</span><div><b>Anoop Menon</b><br><small class="muted">{{ __('2 Meals Plan · 1 year') }}</small></div></div></div>
-      <div class="quote reveal d3"><div class="stars">★★★★★</div><p>“{{ __('I can change my meal from my phone and track the delivery. Very professional service.') }}”</p><div class="who"><span style="background:#ee7a1b">RJ</span><div><b>Rahul Joshi</b><br><small class="muted">{{ __('1 Meal Plan · 4 months') }}</small></div></div></div>
+      <div class="quote reveal d3"><div class="stars">★★★★★</div><p>“{{ __('I can change my meal from my phone. Very professional service.') }}”</p><div class="who"><span style="background:#ee7a1b">RJ</span><div><b>Rahul Joshi</b><br><small class="muted">{{ __('1 Meal Plan · 4 months') }}</small></div></div></div>
     </div>
   </div>
 </section>
@@ -232,7 +235,7 @@
       <details open><summary>{{ __('How do I pay for my plan?') }}</summary><p>{{ __('One month payment should be made in advance at the time of registration. Pay online by card, Apple Pay or Google Pay through our secure Stripe checkout, or contact us on 0566199944.') }}</p></details>
       <details><summary>{{ __('Which areas do you deliver to?') }}</summary><p>{{ __('We deliver across Al Quoz and nearby camps and residences. For delivery enquiries call 0522047689.') }}</p></details>
       <details><summary>{{ __('Can I change my meal?') }}</summary><p>{{ __('Yes. Use the Meal Change page or your dashboard to swap a meal or change the delivery location for the next day.') }}</p></details>
-      <details><summary>{{ __('What if I want to stop early?') }}</summary><p>{{ __('Inform us 1 day in advance. Used days are charged at AED 8 / 13 / 17 per day for 1 / 2 / 3 meals, within the 30 days subscription.') }}</p></details>
+      <details><summary>{{ __('What if I want to stop early?') }}</summary><p>{{ __('Inform us 1 day in advance. Used days are charged at the plan\'s per-day rate, within the 30 days subscription:') }} {{ collect($plans)->sortBy('meals')->map(fn ($p) => __($p['name']).' AED '.$p['early_stop'])->implode(' · ') }}.</p></details>
     </div>
   </div>
 </section>
@@ -261,36 +264,15 @@
 <script>
 (() => {
   const plans = @json($plans);
-  const menu = @json($menu);
+  const menu = @json($menuJs);
   const slots = @json(collect($slots)->map(fn($s) => ['label' => __($s['label']), 'time' => $s['time'], 'icon' => $s['icon']]));
-  const img = name => `${window.ARU_STATIC ? '/assets/img' : @json(asset('assets/img'))}/${name}`;
-  const bookUrl = window.ARU_STATIC ? ARU_STATIC.base + '/book-now/' : @json(route('book'));
-  const T = { na: @json(__('Mon–Sun only')), perMonth: @json(__('per month')), early: @json(__('Early stop')), day: @json(__('day')) };
-
-  // Plan prices toggle
-  initSeg(document.getElementById('sched-seg'), sched => {
-    document.querySelectorAll('.plan').forEach(card => {
-      const p = plans[card.dataset.plan], amt = card.querySelector('.amt');
-      const price = p.prices[sched];
-      amt.classList.add('flip');
-      setTimeout(() => {
-        amt.textContent = price ?? (p.prices['mon-sun']);
-        card.querySelector('[data-per]').innerHTML = price
-          ? `${T.perMonth} · <b>${T.early}: AED ${p.early_stop}/${T.day}</b>`
-          : `${T.perMonth} · <b>${T.na}</b>`;
-        amt.classList.remove('flip');
-      }, 180);
-      const a = card.querySelector('[data-book]');
-      a.href = `${bookUrl}?plan=${card.dataset.plan}&schedule=${price ? sched : 'mon-sun'}`;
-    });
-  });
-
+  const img = name => `${@json(asset('assets/img'))}/${name}`;
   // Day tabs -> meal cards
   const wrap = document.getElementById('meal-cards');
   const render = day => {
     wrap.innerHTML = Object.entries(menu[day]).map(([slot, m], i) => `
       <article class="meal-card" style="animation-delay:${i * 80}ms">
-        <div class="ph"><img src="${img(m[1])}" alt=""><span class="pill gold">${slots[slot].icon} ${slots[slot].label}</span><span class="region">${m[2] === 'KL' ? 'KERALA' : 'TAMIL NADU'}</span></div>
+        <div class="ph"><img src="${m[1]}" alt=""><span class="pill gold">${slots[slot].icon} ${slots[slot].label}</span><span class="region">${m[2] === 'KL' ? 'KERALA' : 'TAMIL NADU'}</span></div>
         <div class="bd"><h4>${m[0]}</h4><div class="time">🕒 ${slots[slot].time}</div></div>
       </article>`).join('');
   };
@@ -304,7 +286,7 @@
   const days = document.getElementById('calc-days');
   const calc = () => {
     const k = document.querySelector('[name=calc-plan]:checked').value, p = plans[k];
-    const d = +days.value, paid = p.prices['mon-sun'], used = d * p.early_stop;
+    const d = +days.value, paid = p.prices['mon-sun'] ?? Object.values(p.prices)[0], used = d * p.early_stop;
     days.style.setProperty('--p', ((d - 1) / 28 * 100) + '%');
     document.getElementById('calc-days-lbl').textContent = d;
     document.getElementById('calc-paid').textContent = 'AED ' + paid;

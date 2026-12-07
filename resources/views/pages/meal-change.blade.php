@@ -1,99 +1,133 @@
 @extends('layouts.site')
 @section('title', __('Meal Change'))
-@php $c = config('arusuvai.demo_customer'); $plans = config('arusuvai.plans'); $slots = config('arusuvai.meal_slots'); @endphp
+@php $slots = config('arusuvai.meal_slots'); @endphp
 
 @section('content')
 <section class="page-hero kolam" style="padding-bottom:30px">
   <div class="container">
     <div class="crumbs"><a href="{{ route('home') }}">{{ __('Home') }}</a> / {{ __('Meal Change') }}</div>
     <h1>{{ __('Change a meal') }} 🔄</h1>
-    <p>{{ __('Swap a dish, change your delivery location or skip a day. Please inform us 1 day in advance.') }}</p>
+    <p>{{ __('Swap a dish, change your delivery location or skip a day. Please inform us 1 day in advance (before 8 PM).') }}</p>
   </div>
 </section>
 
 <section class="container-sm">
   <div class="wz-card">
-    {{-- Find subscription --}}
-    <div id="mc-find">
-      <h2 style="font-size:30px;color:var(--leaf-950)">{{ __('Find your subscription') }}</h2>
-      <p class="muted">{{ __('Enter the mobile number you registered with.') }}</p>
-      <div class="flex wrap" style="align-items:stretch">
-        <div class="input-group" style="flex:1;min-width:240px"><span class="pre">🇦🇪 +971</span><input id="mc-phone" inputmode="tel" placeholder="56 619 9944" value="56 619 9944"></div>
-        <button class="btn btn-lg" id="mc-search" type="button">{{ __('Search') }} <span class="arrow">→</span></button>
-      </div>
-    </div>
+    @if ($errors->any())
+      <div class="alert">⚠️ {{ $errors->first() }}</div>
+    @endif
+    @if (session('status'))
+      <div class="alert ok">✅ {{ session('status') }}</div>
+    @endif
 
-    <div id="mc-form" style="display:none;margin-top:30px">
+    @if(!$sub)
+      <div class="empty-state">
+        <div class="ico">🍽️</div>
+        <h2>{{ __('No active meal plan') }}</h2>
+        <p class="muted">{{ __('You need an active subscription to change meals.') }}</p>
+        <a href="{{ route('book') }}" class="btn btn-spice btn-lg">{{ __('Book a plan') }} <span class="arrow">→</span></a>
+      </div>
+    @elseif(empty($dates))
+      <div class="empty-state">
+        <div class="ico">📅</div>
+        <h2>{{ __('No delivery days left to change') }}</h2>
+        <p class="muted">{{ __('Your plan ends on') }} {{ $sub->end_date->format('d M Y') }}.</p>
+        <a href="{{ route('book') }}" class="btn btn-spice btn-lg">{{ __('Renew my plan') }} <span class="arrow">→</span></a>
+      </div>
+    @else
       <div class="card" style="background:var(--leaf-50);border-color:var(--leaf-100);display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <div class="who"><span class="av" style="background:linear-gradient(135deg,var(--saffron),var(--chilli));width:52px;height:52px;flex-basis:52px">KR</span><div><b style="font-size:18px">{{ $c['name'] }}</b><small>{{ $c['room'] }}, {{ $c['building'] }}</small></div></div>
-        <div style="margin-left:auto" class="flex wrap"><span class="pill">✓ {{ __($plans[$c['plan']]['name']) }}</span><span class="pill gold">{{ __('Valid till') }} {{ \Carbon\Carbon::parse($c['end'])->format('d M') }}</span></div>
+        <div class="who"><span class="av" style="background:linear-gradient(135deg,var(--saffron),var(--chilli));width:52px;height:52px;flex-basis:52px">{{ auth()->user()->initials }}</span><div><b style="font-size:18px">{{ $sub->name }}</b><small>{{ $sub->address }}</small></div></div>
+        <div style="margin-left:auto" class="flex wrap"><span class="pill">✓ {{ __($sub->plan_name) }}</span><span class="pill gold">{{ __('Valid till') }} {{ $sub->end_date->format('d M') }}</span></div>
       </div>
 
-      <div class="label" style="margin:28px 0 12px">{{ __('What would you like to do?') }}</div>
-      <div class="opts c3">
-        <label class="opt"><input type="radio" name="mc-type" value="swap" checked><div class="box"><span class="em">🍛</span><span class="t">{{ __('Swap a meal') }}</span><span class="s">{{ __('Choose another dish') }}</span></div><span class="tick">✓</span></label>
-        <label class="opt"><input type="radio" name="mc-type" value="loc"><div class="box"><span class="em">📍</span><span class="t">{{ __('Change location') }}</span><span class="s">{{ __('Deliver somewhere else') }}</span></div><span class="tick">✓</span></label>
-        <label class="opt"><input type="radio" name="mc-type" value="skip"><div class="box"><span class="em">⏸️</span><span class="t">{{ __('Skip / pause') }}</span><span class="s">{{ __('Leave or travel day') }}</span></div><span class="tick">✓</span></label>
-      </div>
-
-      <div class="label" style="margin:28px 0 12px">{{ __('Date') }}</div>
-      <div class="day-tabs" id="mc-dates">
-        @for($i = 1; $i <= 7; $i++)
-          @php $d = now()->addDays($i); @endphp
-          <button type="button" class="day-tab {{ $i===1 ? 'on' : '' }}" data-date="{{ $d->toDateString() }}"><small>{{ __($d->format('D')) }}</small><b>{{ $d->format('d') }}</b><small style="letter-spacing:0">{{ __($d->format('M')) }}</small></button>
-        @endfor
-      </div>
-
-      <div class="label" style="margin:10px 0 12px">{{ __('Meal') }}</div>
-      <div class="opts c3">
-        @foreach($slots as $k => $s)
-          <label class="opt"><input type="radio" name="mc-slot" value="{{ $k }}" {{ $k==='lunch' ? 'checked' : '' }}><div class="box" style="text-align:center"><span class="em">{{ $s['icon'] }}</span><span class="t">{{ __($s['label']) }}</span></div></label>
-        @endforeach
-      </div>
-
-      <div data-mc="swap" style="margin-top:26px">
-        <div class="label" style="margin-bottom:12px">{{ __('Choose your replacement') }}</div>
+      <form method="POST" action="{{ route('meal-change.store') }}" id="mc-form">
+        @csrf
+        <div class="label" style="margin:28px 0 12px">{{ __('What would you like to do?') }}</div>
         <div class="opts c3">
-          @foreach([['d-rice.jpg','Veg Pulao & Raita'],['s-rice.jpg','Kerala Meals'],['d-curry.jpg','Chapati & Kurma'],['d-dosa.jpg','Masala Dosa'],['d-plainrice.jpg','Curd Rice & Pickle'],['s-dal.jpg','Dal Fry & Rice']] as $i => $o)
-            <label class="opt"><input type="radio" name="mc-dish" value="{{ $o[1] }}" {{ $i===0 ? 'checked' : '' }}><div class="box" style="padding:10px"><img src="{{ asset('assets/img/'.$o[0]) }}" alt="" style="border-radius:12px;aspect-ratio:16/10;object-fit:cover;width:100%"><span class="t" style="font-size:14.5px;margin-top:4px">{{ $o[1] }}</span></div><span class="tick">✓</span></label>
+          @foreach(['swap' => ['🍛', 'Swap a meal', 'Choose another dish'], 'location' => ['📍', 'Change location', 'Deliver somewhere else'], 'skip' => ['⏸️', 'Skip a meal', 'Leave or travel day']] as $v => $o)
+            <label class="opt"><input type="radio" name="type" value="{{ $v }}" {{ old('type', 'swap') === $v ? 'checked' : '' }}><div class="box"><span class="em">{{ $o[0] }}</span><span class="t">{{ __($o[1]) }}</span><span class="s">{{ __($o[2]) }}</span></div><span class="tick">✓</span></label>
           @endforeach
         </div>
-      </div>
-      <div data-mc="loc" style="display:none;margin-top:26px">
-        <div class="row-2">
-          <div class="field"><label>{{ __('Building / Camp name') }}</label><input class="input" placeholder="{{ __('e.g. Site office, Block C') }}"></div>
-          <div class="field"><label>{{ __('Room no.') }}</label><input class="input" placeholder="—"></div>
-        </div>
-      </div>
-      <div data-mc="skip" style="display:none;margin-top:26px">
-        <div class="alert ok">ℹ️ {{ __('Skipped meals are adjusted as per the early stopping policy. Our team will confirm on WhatsApp.') }}</div>
-      </div>
 
-      <div class="field" style="margin-top:20px"><label>{{ __('Note for the kitchen') }}</label><textarea class="textarea" rows="2" placeholder="{{ __('Less spicy, extra rice…') }}"></textarea></div>
-      <button class="btn btn-spice btn-lg btn-block" id="mc-submit" type="button">{{ __('Submit change request') }} <span class="arrow">→</span></button>
-    </div>
+        <div class="label" style="margin:28px 0 12px">{{ __('Date') }}</div>
+        <div class="day-tabs" id="mc-dates">
+          @foreach($dates as $d)
+            <label class="day-tab-radio"><input type="radio" name="date" value="{{ $d->toDateString() }}" {{ old('date', $dates[0]->toDateString()) === $d->toDateString() ? 'checked' : '' }}>
+              <span class="day-tab"><small>{{ __($d->format('D')) }}</small><b>{{ $d->format('d') }}</b><small style="letter-spacing:0">{{ __($d->format('M')) }}</small></span></label>
+          @endforeach
+        </div>
+
+        <div class="label" style="margin:10px 0 12px">{{ __('Meal') }}</div>
+        <div class="opts c{{ min(4, count($sub->meal_slots) + 1) }}" id="mc-slots">
+          @foreach($sub->meal_slots as $k)
+            <label class="opt"><input type="radio" name="slot" value="{{ $k }}" {{ old('slot', $sub->meal_slots[0]) === $k ? 'checked' : '' }}><div class="box" style="text-align:center"><span class="em">{{ $slots[$k]['icon'] }}</span><span class="t">{{ __($slots[$k]['label']) }}</span></div></label>
+          @endforeach
+          <label class="opt" data-only="location skip"><input type="radio" name="slot" value="all" {{ old('slot') === 'all' ? 'checked' : '' }}><div class="box" style="text-align:center"><span class="em">🍽️</span><span class="t">{{ __('All meals') }}</span></div></label>
+        </div>
+
+        <div data-mc="swap" style="margin-top:26px">
+          <div class="label" style="margin-bottom:12px">{{ __('Choose your dish') }}</div>
+          <div class="opts c3" id="mc-dishes"></div>
+          <p class="muted" id="mc-nodish" style="display:none">{{ __('No other dishes on the menu for this meal. Leave a note for the kitchen instead.') }}</p>
+        </div>
+        <div data-mc="location" style="display:none;margin-top:26px">
+          <div class="row-2">
+            <div class="field"><label>{{ __('Building / Camp name') }} *</label><input class="input" name="building" value="{{ old('building') }}" placeholder="{{ __('e.g. Site office, Block C') }}"></div>
+            <div class="field"><label>{{ __('Room no.') }}</label><input class="input" name="room_no" value="{{ old('room_no') }}" placeholder="—"></div>
+          </div>
+        </div>
+        <div data-mc="skip" style="display:none;margin-top:26px">
+          <div class="alert ok">ℹ️ {{ __('Skipped meals are adjusted as per the early stopping policy. Our team will confirm.') }}</div>
+        </div>
+
+        <div class="field" style="margin-top:20px"><label>{{ __('Note for the kitchen') }}</label><textarea class="textarea" name="note" rows="2" placeholder="{{ __('Less spicy, extra rice…') }}">{{ old('note') }}</textarea></div>
+        <button class="btn btn-spice btn-lg btn-block" type="submit">{{ __('Submit change request') }} <span class="arrow">→</span></button>
+      </form>
+
+      @if($requests->isNotEmpty())
+        <div class="label" style="margin:34px 0 12px">{{ __('Your recent requests') }}</div>
+        @foreach($requests as $r)
+          <div class="setrow"><span style="font-size:20px">{{ ['swap' => '🍛', 'location' => '📍', 'skip' => '⏸️'][$r->type] }}</span>
+            <div><b>{{ $r->date->format('D d M') }} · {{ __($r->type_label) }}</b><small>{{ $r->summary }}@if($r->admin_note) — {{ $r->admin_note }}@endif</small></div>
+            <span class="pill {{ ['pending' => 'sky', 'approved' => '', 'rejected' => 'red'][$r->status] }}">{{ __(ucfirst($r->status)) }}</span></div>
+        @endforeach
+      @endif
+    @endif
   </div>
 </section>
 @endsection
 
+@if($sub && !empty($dates))
 @push('scripts')
 <script>
 (() => {
-  const find = document.getElementById('mc-search');
-  find.addEventListener('click', () => {
-    find.innerHTML = '⏳'; setTimeout(() => {
-      find.innerHTML = '✓'; document.getElementById('mc-form').style.display = 'block';
-      document.getElementById('mc-form').animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
-    }, 600);
-  });
-  document.querySelectorAll('[name=mc-type]').forEach(r => r.addEventListener('change', () => {
-    document.querySelectorAll('[data-mc]').forEach(el => el.style.display = el.dataset.mc === r.value ? 'block' : 'none');
-  }));
-  const tabs = document.querySelectorAll('#mc-dates .day-tab');
-  tabs.forEach(t => t.addEventListener('click', () => { tabs.forEach(x => x.classList.remove('on')); t.classList.add('on'); }));
-  document.getElementById('mc-submit').addEventListener('click', () => {
-    toast(@json(__('Request sent!')), @json(__('We will confirm your change on WhatsApp shortly.')), '✅'); confetti();
-  });
+  const options = @json($options);
+  const oldDish = @json((int) old('dish_id'));
+  const f = document.getElementById('mc-form');
+  const val = n => (f.querySelector(`[name="${n}"]:checked`) || {}).value;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function sync() {
+    const type = val('type');
+    document.querySelectorAll('[data-mc]').forEach(el => el.style.display = el.dataset.mc === type ? 'block' : 'none');
+    document.querySelectorAll('[data-only]').forEach(el => {
+      const ok = el.dataset.only.split(' ').includes(type);
+      el.style.display = ok ? '' : 'none';
+      if (!ok && el.querySelector('input').checked) f.querySelector('[name=slot]').checked = true;
+    });
+    if (type !== 'swap') return;
+    const list = (options[val('date')] || {})[val('slot')] || [];
+    const wrap = document.getElementById('mc-dishes');
+    const chosen = val('dish_id') ? +val('dish_id') : oldDish;
+    wrap.innerHTML = list.map((d, i) => `
+      <label class="opt"><input type="radio" name="dish_id" value="${d.id}" ${(chosen ? chosen === d.id : i === 0) ? 'checked' : ''}>
+        <div class="box" style="padding:10px"><img src="${esc(d.image)}" alt="" style="border-radius:12px;aspect-ratio:16/10;object-fit:cover;width:100%">
+        <span class="t" style="font-size:14.5px;margin-top:4px">${esc(d.name)}</span>${d.default ? `<span class="s">{{ __('Main dish') }}</span>` : ''}</div><span class="tick">✓</span></label>`).join('');
+    document.getElementById('mc-nodish').style.display = list.length ? 'none' : 'block';
+  }
+  f.addEventListener('change', e => { if (e.target.name !== 'dish_id') sync(); });
+  sync();
 })();
 </script>
 @endpush
+@endif

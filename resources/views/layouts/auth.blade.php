@@ -11,8 +11,7 @@
       <h2 style="margin-top:14px">@yield('art_title')</h2>
       <p style="color:#cfe3d5;font-size:18px;max-width:460px">@yield('art_text')</p>
       <div class="flex wrap" style="margin-top:26px;gap:10px">
-        <span class="chip" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">🛵 {{ __('Live tracking') }}</span>
-        <span class="chip" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">🏆 {{ __('Rewards') }}</span>
+        <span class="chip" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">🔄 {{ __('Flexible plans') }}</span>
         <span class="chip" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">🎂 {{ __('Birthday treat') }}</span>
       </div>
     </div>

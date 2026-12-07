@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\PlanStore;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Plans & prices come from the plans table (Admin → Plans & Prices)
+        config(['arusuvai.plans' => PlanStore::all()]);
     }
 }

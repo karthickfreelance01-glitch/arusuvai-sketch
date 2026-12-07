@@ -7,33 +7,48 @@
 <body>
 @php
   $role = $role ?? 'customer';
+  $authUser = auth()->user();
+  if ($role === 'admin') {
+      $pendingChanges = \App\Models\MealChange::where('status', 'pending')->count() + \App\Models\SubscriptionRequest::where('status', 'pending')->count();
+      $cashPending = \App\Models\Subscription::where('status', 'pending')->where('pay_method', 'cash')->count();
+      $bell = collect()
+        ->when($pendingChanges, fn ($c) => $c->push(['🔄', 'var(--turmeric-100)', $pendingChanges . ' ' . __('customer requests waiting'), __('Meal changes, pauses and stops'), route('admin.requests')]))
+        ->when($cashPending, fn ($c) => $c->push(['💵', 'var(--sky-100)', $cashPending . ' ' . __('cash payments pending'), __('Collect & mark paid'), route('admin.subscribers', ['status' => 'pending'])]));
+      foreach (\App\Models\Payment::with('subscription')->where('status', 'succeeded')->latest('paid_at')->take(3)->get() as $p) {
+          $bell->push(['💳', 'var(--leaf-100)', __('Payment received') . ' · AED ' . $p->amount, ($p->subscription->name ?? '') . ' · ' . optional($p->paid_at)->diffForHumans(), $p->subscription ? route('admin.subscribers.show', $p->subscription) : route('admin.payments')]);
+      }
+      $bellCount = $pendingChanges + $cashPending;
+  } else {
+      $bellItems = $authUser ? $authUser->customerNotifications()->take(4)->get() : collect();
+      $bellCount = $authUser ? $authUser->customerNotifications()->whereNull('read_at')->count() : 0;
+  }
   $nav = $role === 'admin' ? [
     __('Overview') => [
       ['admin.home', '📊', __('Dashboard')],
-      ['admin.subscribers', '👥', __('Subscribers'), '12'],
-      ['admin.deliveries', '🛵', __('Deliveries')],
+      ['admin.subscribers', '👥', __('Subscribers'), $cashPending ?: null],
+      ['admin.requests', '🔄', __('Requests'), $pendingChanges ?: null],
     ],
     __('Kitchen') => [
+      ['admin.plans', '💰', __('Plans & Prices')],
       ['admin.menu', '🍛', __('Menu & Meals')],
       ['admin.payments', '💳', __('Payments')],
     ],
     __('Growth') => [
-      ['admin.marketing', '🎁', __('Rewards & Offers')],
+      ['admin.marketing', '🎁', __('Offers & Coupons')],
       ['admin.notifications', '🔔', __('Notifications')],
     ],
   ] : [
     __('My Arusuvai') => [
       ['account.home', '🏠', __('Dashboard')],
-      ['account.track', '🛵', __('Track Delivery')],
       ['account.subscription', '📅', __('My Subscription')],
+      ['meal-change', '🔄', __('Meal Change')],
     ],
-    __('Perks') => [
-      ['account.rewards', '🏆', __('Rewards')],
-      ['account.notifications', '🔔', __('Notifications'), '3'],
+    __('Account') => [
+      ['account.notifications', '🔔', __('Notifications'), $bellCount ?: null],
       ['account.profile', '👤', __('Profile')],
     ],
   ];
-  $me = $role === 'admin' ? ['AD', 'Admin'] : ['KR', config('arusuvai.demo_customer.name')];
+  $me = [$authUser?->initials ?? 'A', $authUser?->name ?? 'Admin'];
 @endphp
 <div class="dash">
   <aside class="side">
@@ -44,24 +59,18 @@
         <a href="{{ route($it[0]) }}" class="{{ request()->routeIs($it[0]) ? 'on' : '' }}"><span class="ic">{{ $it[1] }}</span>{{ $it[2] }}@isset($it[3])<span class="n">{{ $it[3] }}</span>@endisset</a>
       @endforeach
     @endforeach
-    <div class="grp">{{ __('Switch') }}</div>
-    @if($role === 'admin')
-      <a href="{{ route('account.home') }}"><span class="ic">👤</span>{{ __('Customer view') }}</a>
-    @else
-      <a href="{{ route('admin.home') }}"><span class="ic">🛠️</span>{{ __('Admin view') }}</a>
-    @endif
+    <div class="grp">{{ __('More') }}</div>
     <a href="{{ route('home') }}"><span class="ic">🌐</span>{{ __('Website') }}</a>
-    <a href="{{ route('login') }}"><span class="ic">🚪</span>{{ __('Logout') }}</a>
+    <form method="POST" action="{{ route('logout') }}" class="logout-form">@csrf<button type="submit"><span class="ic">🚪</span>{{ __('Logout') }}</button></form>
 
-    <div class="promo" style="margin-top:22px">
-      @if($role === 'admin')
-        <b>{{ __('Today') }}: 286 {{ __('meals') }}</b><small>{{ __('Breakfast dispatched · Lunch in kitchen') }}</small>
-        <div class="progress" style="margin-top:12px;background:rgba(255,255,255,.12)"><span style="width:64%;background:var(--turmeric)"></span></div>
-      @else
-        <b>🎁 {{ __('Refer & earn') }}</b><small>{{ __('Give AED 50, get 500 points.') }}</small>
-        <a href="{{ route('account.rewards') }}" class="btn btn-gold btn-sm" style="margin-top:12px;width:100%">{{ __('Invite friends') }}</a>
-      @endif
-    </div>
+    @if($role === 'admin')
+    <div style="flex:1 0 18px"></div>
+    @php $todaySubs = \App\Models\Subscription::with('requests')->runningOn(today())->get()->filter(fn ($x) => $x->deliversOn(today())); @endphp
+    <a href="{{ route('admin.home') }}#kitchen" class="promo">
+      <span class="ic">🍳</span>
+      <span><b>{{ __('Today') }}: {{ $todaySubs->sum(fn ($x) => count($x->meal_slots ?? [])) }} {{ __('meals') }}</b><small>{{ $todaySubs->count() }} {{ __('customers to deliver') }}</small></span>
+    </a>
+    @endif
   </aside>
 
   <div class="main">
@@ -71,20 +80,28 @@
         <h1>@yield('page_title')</h1>
         <div class="sub">@yield('page_sub', now()->format('l, d F Y'))</div>
       </div>
-      <label class="search">🔍 <input placeholder="{{ $role === 'admin' ? __('Search customers, orders…') : __('Search…') }}"></label>
+      @if($role === 'admin')
+        <form class="search" method="GET" action="{{ route('admin.subscribers') }}">🔍 <input name="q" value="{{ request()->routeIs('admin.subscribers') ? request('q') : '' }}" placeholder="{{ __('Search name, phone, reference…') }}"></form>
+      @else
+        <span class="search" style="visibility:hidden"></span>
+      @endif
       @include('partials.lang')
       <div style="position:relative" data-dropdown>
-        <button class="icon-btn" data-dropdown-btn aria-label="Notifications">🔔<span class="badge">3</span></button>
+        <button class="icon-btn" data-dropdown-btn aria-label="Notifications">🔔@if($bellCount)<span class="badge">{{ $bellCount > 99 ? '99+' : $bellCount }}</span>@endif</button>
         <div class="dd" data-dropdown-menu>
-          <div class="flex between" style="padding:12px 0 4px"><b>{{ __('Notifications') }}</b><a href="{{ route($role === 'admin' ? 'admin.notifications' : 'account.notifications') }}" class="muted" style="font-size:13px;font-weight:700">{{ __('View all') }}</a></div>
+          <div class="flex between" style="padding:12px 0 4px"><b>{{ __('Notifications') }}</b><a href="{{ route($role === 'admin' ? 'admin.requests' : 'account.notifications') }}" class="muted" style="font-size:13px;font-weight:700">{{ __('View all') }}</a></div>
           @if($role === 'admin')
-            <div class="notif unread"><span class="i" style="background:var(--leaf-100)">💳</span><div><b>{{ __('New payment received') }}</b><p>Rahul Joshi · AED 320</p></div><time>2m</time></div>
-            <div class="notif unread"><span class="i" style="background:var(--turmeric-100)">🔄</span><div><b>{{ __('Meal change request') }}</b><p>Room 118 · {{ __('Lunch tomorrow') }}</p></div><time>18m</time></div>
-            <div class="notif"><span class="i" style="background:var(--chilli-100)">⏰</span><div><b>{{ __('9 plans expire this week') }}</b><p>{{ __('Send renewal reminder') }}</p></div><time>1h</time></div>
+            @forelse($bell as $n)
+              <a href="{{ $n[4] }}" class="notif"><span class="i" style="background:{{ $n[1] }}">{{ $n[0] }}</span><div><b>{{ $n[2] }}</b><p>{{ $n[3] }}</p></div></a>
+            @empty
+              <div class="notif-empty">✅ {{ __('Nothing waiting') }}</div>
+            @endforelse
           @else
-            <div class="notif unread"><span class="i" style="background:var(--turmeric-100)">🛵</span><div><b>{{ __('Lunch is on the way!') }}</b><p>{{ __('Arriving in about 12 minutes.') }}</p></div><time>2m</time></div>
-            <div class="notif unread"><span class="i" style="background:var(--chilli-100)">🎂</span><div><b>{{ __('Your birthday treat is ready') }}</b><p>{{ __('20% off your next renewal.') }}</p></div><time>1h</time></div>
-            <div class="notif"><span class="i" style="background:var(--leaf-100)">🏆</span><div><b>+60 {{ __('points earned') }}</b><p>{{ __('For yesterday\'s meals.') }}</p></div><time>1d</time></div>
+            @forelse($bellItems as $n)
+              <a href="{{ route('account.notifications') }}" class="notif {{ $n->read_at ? '' : 'unread' }}"><span class="i" style="background:var(--leaf-100)">{{ $n->icon ?: '🔔' }}</span><div><b>{{ $n->title }}</b><p>{{ \Illuminate\Support\Str::limit($n->body, 70) }}</p></div><time>{{ $n->created_at->diffForHumans(null, true, true) }}</time></a>
+            @empty
+              <div class="notif-empty">✅ {{ __('You are all caught up.') }}</div>
+            @endforelse
           @endif
         </div>
       </div>
@@ -96,5 +113,6 @@
 </div>
 <script src="{{ asset('assets/js/app.js') }}?v=1"></script>
 @stack('scripts')
+@if(session('status') && !request()->routeIs('admin.plans'))<script>toast(@json(session('status')), '', '✅');</script>@endif
 </body>
 </html>

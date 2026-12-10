@@ -95,3 +95,45 @@
     })();
   };
 })();
+
+/* Hero banner photo slider — advances when the active progress bar finishes */
+(function () {
+  const root = document.querySelector('[data-hero-slider]');
+  if (!root) return;
+  const slides = Array.from(root.querySelectorAll('.hb-slide'));
+  const dots = Array.from(root.querySelectorAll('.hb-dot'));
+  const cap = root.querySelector('[data-hero-caption]');
+  if (slides.length < 2) return;
+  let cur = 0;
+  const restart = el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; };
+
+  function go(n) {
+    n = (n + slides.length) % slides.length;
+    if (n === cur) return;
+    const prev = slides[cur];
+    prev.classList.remove('is-active'); prev.classList.add('is-leaving');
+    setTimeout(() => prev.classList.remove('is-leaving'), 1500);
+    dots[cur].classList.remove('is-active');
+    cur = n;
+    const next = slides[cur];
+    next.classList.remove('is-leaving');
+    restart(next.querySelector('img'));
+    next.classList.add('is-active');
+    dots[cur].classList.add('is-active');
+    restart(dots[cur].querySelector('i'));
+    if (cap) {
+      cap.classList.remove('show');
+      setTimeout(() => { cap.textContent = next.dataset.caption || ''; cap.classList.add('show'); }, 300);
+    }
+  }
+
+  dots.forEach((d, i) => {
+    d.addEventListener('click', () => go(i));
+    d.querySelector('i').addEventListener('animationend', () => { if (i === cur) go(cur + 1); });
+  });
+  root.querySelector('[data-hero-prev]')?.addEventListener('click', () => go(cur - 1));
+  root.querySelector('[data-hero-next]')?.addEventListener('click', () => go(cur + 1));
+  root.addEventListener('mouseenter', () => root.classList.add('is-paused'));
+  root.addEventListener('mouseleave', () => root.classList.remove('is-paused'));
+  document.addEventListener('visibilitychange', () => root.classList.toggle('is-paused', document.hidden));
+})();

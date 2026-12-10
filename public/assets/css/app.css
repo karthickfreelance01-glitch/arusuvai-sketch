@@ -662,3 +662,36 @@ html:not([lang=en]) .hero h1{font-size:clamp(36px,4.4vw,64px)}
 html:not([lang=en]) .section-head h2{font-size:clamp(28px,3.4vw,46px)}
 html:not([lang=en]) .page-hero h1{font-size:clamp(32px,4vw,56px)}
 [hidden]{display:none!important}
+
+/* ---------- Hero banner (photo-only slider) ---------- */
+.hero-banner{padding:0;margin:0}
+.hb-stage{position:relative;width:100%;height:clamp(420px,calc(100vh - 136px),900px);height:clamp(420px,calc(100svh - 136px),900px);overflow:hidden;background:var(--leaf-950)}
+.hb-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(8,42,23,.55) 0%,rgba(8,42,23,0) 28%)}
+.hb-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.3s var(--ease)}
+.hb-slide.is-active{opacity:1;z-index:1}
+.hb-slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.hb-slide.is-active img,.hb-slide.is-leaving img{animation:hbZoom 8s linear forwards}
+@keyframes hbZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.hb-arrow{position:absolute;top:50%;z-index:3;width:50px;height:50px;margin-top:-25px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(8,42,23,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .3s var(--ease),background .25s,transform .25s var(--ease)}
+.hb-arrow svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hb-prev{left:28px}.hb-next{right:28px}
+.hb-stage:hover .hb-arrow,.hb-arrow:focus-visible{opacity:1}
+.hb-arrow:hover{background:var(--turmeric);border-color:var(--turmeric)}
+.hb-arrow:hover svg{stroke:var(--leaf-950)}
+.hb-dots{position:absolute;z-index:3;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px}
+.hb-dot{width:44px;height:22px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}
+.hb-dot span{display:block;width:100%;height:3px;border-radius:3px;background:rgba(255,255,255,.4);overflow:hidden}
+.hb-dot i{display:block;width:0;height:100%;background:var(--turmeric)}
+.hb-dot.is-active i{animation:hbProg 6.5s linear forwards}
+@keyframes hbProg{to{width:100%}}
+.hb-stage.is-paused .hb-dot i,.hb-stage.is-paused .hb-slide img{animation-play-state:paused}
+@media (max-width:760px){
+  .hb-stage{height:auto;aspect-ratio:4/3}
+  .hb-arrow{display:none}
+  .hb-dots{bottom:12px;gap:8px}
+  .hb-dot{width:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hb-slide img,.hb-slide.is-active img{animation:none;transform:none}
+  .hb-dot.is-active i{animation:none;width:100%}
+}

@@ -15,4 +15,4 @@
   ][app()->getLocale()] ?? '';
 @endphp
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,500..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800{!! $fontExtra !!}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=8">
+<link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=12">

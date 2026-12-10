@@ -15,47 +15,31 @@
 @endphp
 
 @section('content')
-{{-- ============ HERO ============ --}}
-<section class="hero kolam">
-  <div class="container">
-    <div>
-      <span class="chip reveal">🍃 {{ __('Tamil Nadu & Kerala home food') }} · {{ $b['location'] }}</span>
-      <h1 class="reveal d1">{{ __('Homely food,') }}<br><em>{{ __('every single') }}</em> <span class="under">{{ __('day.') }}<svg viewBox="0 0 200 18" preserveAspectRatio="none"><path d="M2 12 C 50 2, 120 2, 198 10" stroke="#f4b41a" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span></h1>
-      <p class="lead reveal d2">{{ __('Our 30 Days Meal Plan brings affordable, fresh and homely breakfast, lunch and dinner to your door — cooked the traditional way, every morning.') }}</p>
-      <div class="hero-cta reveal d3">
-        <a href="{{ route('book') }}" class="btn btn-spice btn-lg">{{ __('Start my meal plan') }} <span class="arrow">→</span></a>
-        <a href="#plans" class="btn btn-ghost btn-lg">{{ __('See prices') }}</a>
-      </div>
-      <div class="hero-proof reveal d4">
-        <div class="avatars">
-          <span style="background:#c73a1d">SK</span><span style="background:#17603a">AM</span><span style="background:#ee7a1b">RJ</span><span style="background:#2b78c4">+</span>
-        </div>
-        <div class="stat"><b data-count="1200" data-suffix="+">0</b><span>{{ __('Happy subscribers') }}</span></div>
-        <div class="stat"><b data-count="98" data-suffix="%">0</b><span>{{ __('On-time delivery') }}</span></div>
-        <div class="stat"><b>4.9<span style="font-size:20px;color:var(--turmeric-600)">★</span></b><span>{{ __('Average rating') }}</span></div>
+{{-- ============ HERO BANNER ============ --}}
+@php
+  $heroSlides = [
+    ['storefront.jpg', 'Arusuvai Star Restaurant storefront, Al Quoz', '50% 18%'],
+    ['mural.jpg',      'Tamil village mural in our dining area',        '35% 45%'],
+    ['dining.jpg',     'Our dining hall',                               '50% 55%'],
+    ['kitchen.jpg',    'Our kitchen team cooking fresh',                '60% 45%'],
+  ];
+@endphp
+<section class="hero-banner">
+    <div class="hb-stage" data-hero-slider>
+      @foreach($heroSlides as $i => $s)
+        <figure class="hb-slide{{ $i === 0 ? ' is-active' : '' }}">
+          <img src="{{ asset('assets/img/hero/'.$s[0]) }}" alt="{{ $s[1] }}" style="object-position:{{ $s[2] }}" decoding="async" @if($i === 0) fetchpriority="high" @endif>
+        </figure>
+      @endforeach
+      <button type="button" class="hb-arrow hb-prev" data-hero-prev aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="hb-arrow hb-next" data-hero-next aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="hb-dots">
+        @foreach($heroSlides as $i => $s)
+          <button type="button" class="hb-dot{{ $i === 0 ? ' is-active' : '' }}" aria-label="Show photo {{ $i + 1 }}"><span><i></i></span></button>
+        @endforeach
       </div>
     </div>
-
-    <div class="hero-visual reveal d2">
-      <div class="leaf-under"></div>
-      <div class="plate"><img src="{{ asset('assets/img/dosa.jpg') }}" alt="Dosa thali"></div>
-      <div class="price-burst"><div><small>{{ __('from') }}</small><b>{{ $minPrice }}</b><small>AED / {{ __('month') }}</small></div></div>
-      <div class="orbit o1"><img src="{{ asset('assets/img/s-payasam.jpg') }}" alt=""><div>{{ __('Sunday Sadya') }}<small>{{ __('with payasam') }}</small></div></div>
-      <div class="orbit o2"><img src="{{ asset('assets/img/d-sambar.jpg') }}" alt=""><div>{{ __('Hot sambar') }}<small>{{ __('cooked fresh daily') }}</small></div></div>
-      <div class="orbit o3"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--leaf-100);font-size:22px">🛵</span><div>{{ __('Delivered daily') }}<small>{{ __('Breakfast, lunch & dinner') }}</small></div></div>
-    </div>
-  </div>
 </section>
-
-{{-- ============ MARQUEE ============ --}}
-@php $mq = [['d-dosa.jpg','Ghee Roast Dosa'],['s-avial.jpg','Avial'],['d-sambar.jpg','Sambar'],['s-payasam.jpg','Payasam'],['d-curry.jpg','Veg Kurma'],['s-rice.jpg','Kerala Matta Rice'],['d-rice.jpg','Veg Pulao'],['s-chips.jpg','Banana Chips'],['s-rasam.jpg','Rasam'],['d-poriyal.jpg','Poriyal']]; @endphp
-<div class="marquee-wrap"><div class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    @foreach(array_merge($mq, $mq) as $m)
-      <div class="marquee-item"><img src="{{ asset('assets/img/'.$m[0]) }}" alt="">{{ $m[1] }} <span class="star">✦</span></div>
-    @endforeach
-  </div>
-</div></div>
 
 {{-- ============ PLANS ============ --}}
 <section class="section" id="plans">

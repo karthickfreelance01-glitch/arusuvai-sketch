@@ -28,6 +28,7 @@ Route::get('lang/{locale}', function (string $locale) {
 // Public website
 Route::view('/', 'pages.home')->name('home');
 Route::view('/menu', 'pages.menu')->name('menu');
+Route::view('/mess-menu', 'pages.mess-menu')->name('mess-menu');
 
 // Login / register (email + password)
 Route::middleware('guest')->group(function () {

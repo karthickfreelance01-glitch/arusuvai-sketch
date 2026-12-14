@@ -16,9 +16,13 @@ return [
         'name'       => 'Arusuvai Star Restaurant LLC',
         'tagline'    => 'The Authentic Flavors of India',
         'location'   => 'Al Quoz Industrial Area 1',
-        'address'    => 'Al Quoz Industrial Area 1, Opposite Al Khail Mall (Old Grand City Mall), Al Quoz, Dubai',
-        'support'    => '0566199944',
-        'delivery'   => '0522047689',
+        'address'    => 'Al Quoz Industrial Area 1, Opposite Al Khail Mall, Old Grand City Mall, Al Quoz, Dubai',
+        'support'    => '0566199944',          // main number (payments, support, orders)
+        'delivery'   => '0522379660',          // delivery enquiries
+        // All contact numbers from the menu flyer, main number first.
+        'phones'     => ['0566199944', '0522379660', '0522378209', '0522379591'],
+        // Areas we deliver the monthly mess service to (as printed on the flyer).
+        'delivery_areas' => ['DIP 1', 'DIP 2', 'Jebel Ali 1', 'Discovery Garden', 'Al Quoz', 'Karama'],
         'whatsapp'   => '971566199944',
         'email'      => 'hello@arusuvai.ae',
         'currency'   => 'AED',
@@ -59,9 +63,9 @@ return [
             'icon'       => '🌿',
             'featured'   => true,
             'active'     => true,
-            'sort'       => 2,
+            'sort'       => 3,
             'prices'     => ['mon-sun' => 500, 'mon-sat' => 450],
-            'early_stop' => 17,
+            'early_stop' => 19,
             'perks'      => ['All three meals, every selected day', 'Free menu changes', 'Priority delivery slot', 'Pause on leave days'],
         ],
         'two' => [
@@ -73,9 +77,9 @@ return [
             'icon'       => '🍱',
             'featured'   => false,
             'active'     => true,
-            'sort'       => 3,
+            'sort'       => 2,
             'prices'     => ['mon-sun' => 350, 'mon-sat' => 330],
-            'early_stop' => 13,
+            'early_stop' => 15,
             'perks'      => ['Choose your two meals', 'Free menu changes', 'Pause on leave days'],
         ],
         'one' => [
@@ -89,7 +93,7 @@ return [
             'active'     => true,
             'sort'       => 1,
             'prices'     => ['mon-sun' => 250, 'mon-sat' => 230],
-            'early_stop' => 8,
+            'early_stop' => 9,
             'perks'      => ['One meal you choose', 'Menu change on request', 'Pause on leave days'],
         ],
     ],

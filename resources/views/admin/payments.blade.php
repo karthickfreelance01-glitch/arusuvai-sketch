@@ -9,7 +9,7 @@
 @endif
 <div class="card hero-card" style="padding:28px">
   <div class="flex between wrap" style="position:relative;z-index:1">
-    <div><span class="stripe-badge">stripe</span><h2 style="margin-top:14px">AED {{ number_format($collected) }}</h2><p style="color:#a9c9b3;margin:0">{{ __('Collected this month') }} · {{ $count }} {{ __('payments') }}</p></div>
+    <div><span class="stripe-badge">stripe</span><h2 style="margin-top:14px">AED {{ number_format($collected) }}</h2><p style="color:#b9cfe8;margin:0">{{ __('Collected this month') }} · {{ $count }} {{ __('payments') }}</p></div>
     <div class="flex wrap">
       <span class="pill {{ $live ? ($testMode ? 'gold' : '') : 'gold' }}"><span class="dot"></span> {{ $live ? ($testMode ? __('Stripe test mode') : __('Stripe connected')) : __('Online payment off — add STRIPE_SECRET in .env') }}</span>
       <a href="https://dashboard.stripe.com{{ $testMode ? '/test' : '' }}/payments" target="_blank" rel="noopener" class="btn btn-gold btn-sm">{{ __('Open Stripe') }} ↗</a>

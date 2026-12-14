@@ -1,5 +1,5 @@
 {{-- Subscriptions table: $rows (collection or paginator) --}}
-@php $colors = ['#c73a1d','#17603a','#ee7a1b','#2b78c4','#a82e15','#134d2c','#d9650b','#5f584b','#2e8b4e','#17518a']; @endphp
+@php $colors = ['#c73a1d','#245A96','#C58A45','#2b78c4','#a82e15','#1a4a85','#9a6a2c','#5f584b','#2f6fb8','#17518a']; @endphp
 @if($rows->isEmpty())
   <div class="empty-state"><div class="ico">👥</div><h3>{{ __('No subscribers found') }}</h3><p class="muted">{{ __('Bookings from the website and ones you add appear here.') }}</p></div>
 @else

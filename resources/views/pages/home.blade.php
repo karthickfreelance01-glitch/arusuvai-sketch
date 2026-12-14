@@ -4,7 +4,7 @@
 @php
   $b = config('arusuvai.brand');
   $plans = \App\Support\PlanStore::active();
-  $planColors = ['turmeric' => ['gold', 'rgba(244,180,26,.2)'], 'leaf' => ['', 'var(--leaf-100)'], 'sky' => ['sky', 'var(--sky-100)'], 'chilli' => ['red', 'var(--chilli-100)']];
+  $planColors = ['turmeric' => ['gold', 'rgba(197,138,69,.18)'], 'leaf' => ['', 'var(--leaf-100)'], 'sky' => ['sky', 'var(--sky-100)'], 'chilli' => ['red', 'var(--chilli-100)']];
   $schedules = config('arusuvai.schedules');
   $menu = \App\Support\Menu::week();
   $menuJs = collect($menu)->map(fn ($slots) => collect($slots)->filter()->map(fn ($dishes) => [$dishes[0]['name'], $dishes[0]['image'], $dishes[0]['region']]))->all();
@@ -79,6 +79,11 @@
       <span>💳 {{ __('Pay securely by card, Apple Pay or Google Pay') }}</span>
       <span>🔄 {{ __('Change your meal any time') }}</span>
       <span>⏸️ {{ __('Early stop with 1 day notice') }}</span>
+    </div>
+    <div class="areas-band reveal">
+      <div class="ab-head"><span class="ab-ico">🚚</span><div><b>{{ __('Available Delivery Areas') }}</b><small>{{ __('Monthly mess service delivered daily to') }}</small></div></div>
+      <div class="ab-list">@foreach($b['delivery_areas'] ?? [] as $area)<span>📍 {{ $area }}</span>@endforeach</div>
+      <a href="tel:{{ $b['support'] }}" class="btn btn-sm">📞 {{ $b['support'] }}</a>
     </div>
   </div>
 </section>
@@ -200,13 +205,13 @@
 <section class="section bg-paper">
   <div class="container">
     <div class="section-head center reveal">
-      <span class="eyebrow">{{ __('Loved in Al Quoz') }}</span>
+      <span class="eyebrow">{{ __('Loved by our customers') }}</span>
       <h2>{{ __('Tastes like home, they say') }}</h2>
     </div>
     <div class="quotes">
-      <div class="quote reveal d1"><div class="stars">★★★★★</div><p>“{{ __('The sambar and poriyal taste exactly like my amma\'s cooking. Delivery is always on time before my shift.') }}”</p><div class="who"><span style="background:#c73a1d">SK</span><div><b>Senthil Kumar</b><br><small class="muted">{{ __('3 Meals Plan · 8 months') }}</small></div></div></div>
-      <div class="quote reveal d2"><div class="stars">★★★★★</div><p>“{{ __('Sunday sadya is the highlight of my week! Very clean packing and the price is very fair.') }}”</p><div class="who"><span style="background:#17603a">AM</span><div><b>Anoop Menon</b><br><small class="muted">{{ __('2 Meals Plan · 1 year') }}</small></div></div></div>
-      <div class="quote reveal d3"><div class="stars">★★★★★</div><p>“{{ __('I can change my meal from my phone. Very professional service.') }}”</p><div class="who"><span style="background:#ee7a1b">RJ</span><div><b>Rahul Joshi</b><br><small class="muted">{{ __('1 Meal Plan · 4 months') }}</small></div></div></div>
+      <div class="quote reveal d1"><div class="stars">★★★★★</div><p>“{{ __('The sambar and poriyal taste exactly like my amma\'s cooking. Delivery is always on time before my shift.') }}”</p><div class="who"><span style="background:#245A96">SK</span><div><b>Senthil Kumar</b><br><small class="muted">{{ __('3 Meals Plan · 8 months') }}</small></div></div></div>
+      <div class="quote reveal d2"><div class="stars">★★★★★</div><p>“{{ __('Sunday sadya is the highlight of my week! Very clean packing and the price is very fair.') }}”</p><div class="who"><span style="background:#C58A45">AM</span><div><b>Anoop Menon</b><br><small class="muted">{{ __('2 Meals Plan · 1 year') }}</small></div></div></div>
+      <div class="quote reveal d3"><div class="stars">★★★★★</div><p>“{{ __('I can change my meal from my phone. Very professional service.') }}”</p><div class="who"><span style="background:#1a4a85">RJ</span><div><b>Rahul Joshi</b><br><small class="muted">{{ __('1 Meal Plan · 4 months') }}</small></div></div></div>
     </div>
   </div>
 </section>
@@ -217,7 +222,7 @@
     <div class="section-head center reveal"><span class="eyebrow">FAQ</span><h2>{{ __('Questions? We have answers.') }}</h2></div>
     <div class="faq reveal">
       <details open><summary>{{ __('How do I pay for my plan?') }}</summary><p>{{ __('One month payment should be made in advance at the time of registration. Pay online by card, Apple Pay or Google Pay through our secure Stripe checkout, or contact us on 0566199944.') }}</p></details>
-      <details><summary>{{ __('Which areas do you deliver to?') }}</summary><p>{{ __('We deliver across Al Quoz and nearby camps and residences. For delivery enquiries call 0522047689.') }}</p></details>
+      <details><summary>{{ __('Which areas do you deliver to?') }}</summary><p>{{ __('We deliver our monthly mess service to these areas:') }} <b>{{ implode(', ', $b['delivery_areas'] ?? []) }}</b>. {{ __('For delivery enquiries call') }} {{ implode(' / ', $b['phones'] ?? [$b['support']]) }}.</p></details>
       <details><summary>{{ __('Can I change my meal?') }}</summary><p>{{ __('Yes. Use the Meal Change page or your dashboard to swap a meal or change the delivery location for the next day.') }}</p></details>
       <details><summary>{{ __('What if I want to stop early?') }}</summary><p>{{ __('Inform us 1 day in advance. Used days are charged at the plan\'s per-day rate, within the 30 days subscription:') }} {{ collect($plans)->sortBy('meals')->map(fn ($p) => __($p['name']).' AED '.$p['early_stop'])->implode(' · ') }}.</p></details>
     </div>
@@ -236,9 +241,10 @@
       </div>
     </div>
     <div class="contact-cards">
-      <a class="cc" href="tel:{{ $b['support'] }}"><i>📞</i><div><small>{{ __('Payment & Customer Support') }}</small><b>{{ $b['support'] }}</b></div></a>
-      <a class="cc" href="tel:{{ $b['delivery'] }}"><i>🚚</i><div><small>{{ __('Delivery Enquiries') }}</small><b>{{ $b['delivery'] }}</b></div></a>
-      <a class="cc" href="#"><i>📍</i><div><small>{{ __('Location') }}</small><b>{{ $b['address'] }}</b></div></a>
+      <a class="cc" href="tel:{{ $b['support'] }}"><i>📞</i><div><small>{{ __('Main Number · Orders & Support') }}</small><b>{{ $b['support'] }}</b></div></a>
+      <div class="cc"><i>☎️</i><div><small>{{ __('Other Contact Numbers') }}</small><b>@foreach(array_slice($b['phones'] ?? [], 1) as $ph)<a href="tel:{{ $ph }}">{{ $ph }}</a>@if(!$loop->last) · @endif @endforeach</b></div></div>
+      <div class="cc"><i>🚚</i><div><small>{{ __('Available Delivery Areas') }}</small><b>{{ implode(' · ', $b['delivery_areas'] ?? []) }}</b></div></div>
+      <a class="cc" href="https://maps.google.com/?q={{ urlencode($b['address']) }}" target="_blank" rel="noopener"><i>📍</i><div><small>{{ __('Address') }}</small><b>{{ $b['address'] }}</b></div></a>
     </div>
   </div>
 </section>

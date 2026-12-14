@@ -117,7 +117,7 @@
         </div>
         <div class="field"><label>{{ __('Area') }}</label>
           <select class="select" name="area">
-            @foreach(['Al Quoz Industrial Area 1','Al Quoz Industrial Area 2','Al Quoz Industrial Area 3','Al Quoz Industrial Area 4','Other (we will call you)'] as $a)
+            @foreach(array_merge(config('arusuvai.brand.delivery_areas', []), ['Al Quoz Industrial Area 1','Al Quoz Industrial Area 2','Al Quoz Industrial Area 3','Al Quoz Industrial Area 4','Other (we will call you)']) as $a)
               <option {{ old('area', $u->area ?? '')===$a ? 'selected' : '' }}>{{ $a }}</option>
             @endforeach
           </select>

@@ -2,7 +2,7 @@
   $b = config('arusuvai.brand');
   $paidAt = $p->paid_at ?? $p->created_at;
   $forEmail = $forEmail ?? false;
-  $green = '#0e3b22'; $gold = '#f4b41a'; $muted = '#6f685b'; $line = '#ebe1cd';
+  $green = '#123566'; $gold = '#C58A45'; $muted = '#6f685b'; $line = '#ebe1cd';
   $loginEmail = $user->email ?? $sub->email;
 @endphp
 <!doctype html>
@@ -66,7 +66,7 @@
       {{-- Line items --}}
       <tr><td style="padding:10px 30px 0">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-collapse:collapse">
-          <tr style="background:#fbf5ea">
+          <tr style="background:#F7F3E9">
             <th align="left" style="padding:10px 12px;font-size:12px;color:{{ $muted }};text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid {{ $line }}">Description</th>
             <th align="right" style="padding:10px 12px;font-size:12px;color:{{ $muted }};text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid {{ $line }}">Amount</th>
           </tr>
@@ -91,12 +91,12 @@
             <td align="right" style="padding:14px 12px;font-size:22px;font-weight:bold;color:{{ $green }};white-space:nowrap">AED {{ number_format($p->amount, 2) }}</td>
           </tr>
         </table>
-        <p style="margin:6px 12px 0;font-size:13px;color:{{ $muted }}">Paid by {{ $p->method === 'stripe' ? 'card / online (Stripe)' : 'cash' }} · Status: <b style="color:#17603a">PAID</b></p>
+        <p style="margin:6px 12px 0;font-size:13px;color:{{ $muted }}">Paid by {{ $p->method === 'stripe' ? 'card / online (Stripe)' : 'cash' }} · Status: <b style="color:#245A96">PAID</b></p>
       </td></tr>
 
       {{-- Login details --}}
       <tr><td style="padding:24px 30px 0">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef5ef;border-radius:14px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4fb;border-radius:14px">
           <tr><td style="padding:18px 20px">
             <div style="font-size:16px;font-weight:bold;color:{{ $green }};margin-bottom:8px">🔐 Your Arusuvai account</div>
             @if($user)

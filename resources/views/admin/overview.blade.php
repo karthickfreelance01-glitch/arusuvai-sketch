@@ -5,7 +5,7 @@
   $max = max(1, max($months));
   $delta = $lastMonth ? round(($thisMonth - $lastMonth) / $lastMonth * 100, 1) : null;
   $slots = config('arusuvai.meal_slots');
-  $mixColors = ['#2e8b4e', '#d99a06', '#2b78c4', '#c73a1d', '#5f584b'];
+  $mixColors = ['#2f6fb8', '#a8712f', '#2b78c4', '#c73a1d', '#5f584b'];
 @endphp
 
 @section('content')

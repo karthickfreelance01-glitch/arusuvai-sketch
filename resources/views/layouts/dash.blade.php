@@ -111,7 +111,7 @@
     <div class="dbody">@yield('content')</div>
   </div>
 </div>
-<script src="{{ asset('assets/js/app.js') }}?v=1"></script>
+<script src="{{ asset('assets/js/app.js') }}?v=4"></script>
 @stack('scripts')
 @if(session('status') && !request()->routeIs('admin.plans'))<script>toast(@json(session('status')), '', '✅');</script>@endif
 </body>

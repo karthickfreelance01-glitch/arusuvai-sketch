@@ -14,7 +14,7 @@
   <div class="card hero-card" style="padding:36px">
     <div style="position:relative;z-index:1;max-width:620px">
       <h2>{{ $greet }}, {{ $first }} 👋</h2>
-      <p style="color:#a9c9b3;margin-bottom:22px">{{ __('You don\'t have a meal plan yet. Pick a plan and we will start delivering fresh, homely food from the date you choose.') }}</p>
+      <p style="color:#b9cfe8;margin-bottom:22px">{{ __('You don\'t have a meal plan yet. Pick a plan and we will start delivering fresh, homely food from the date you choose.') }}</p>
       <div class="flex wrap">
         <a href="{{ route('book') }}" class="btn btn-gold">🍛 {{ __('Book a meal plan') }}</a>
         <a href="{{ route('menu') }}" class="btn btn-ghost-light">📖 {{ __('See the menu') }}</a>
@@ -37,7 +37,7 @@
       <div style="flex:1;min-width:260px">
         <span class="pill gold">{{ __($sub->plan_name) }} · {{ __($sub->schedule_label) }}</span>
         <h2 style="margin-top:16px">{{ $greet }}, {{ $first }} 👋</h2>
-        <p style="color:#a9c9b3;margin-bottom:22px">
+        <p style="color:#b9cfe8;margin-bottom:22px">
           @switch($sub->display_status)
             @case('pending') {{ __('Your booking is waiting for payment.') }} @break
             @case('cash') {{ __('Please pay AED :total at our office. Your plan starts once we receive it.', ['total' => $sub->total]) }} @break

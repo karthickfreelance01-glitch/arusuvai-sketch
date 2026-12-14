@@ -85,7 +85,7 @@
   window.confetti = function () {
     const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
     const ctx = c.getContext('2d'); const W = c.width = innerWidth, H = c.height = innerHeight;
-    const cols = ['#f4b41a', '#ee7a1b', '#c73a1d', '#2e8b4e', '#17603a', '#fff1c9'];
+    const cols = ['#C58A45', '#e0a95e', '#245A96', '#2f6fb8', '#123566', '#DCEBFA'];
     const ps = Array.from({ length: 160 }, () => ({ x: W / 2 + (Math.random() - .5) * 200, y: H / 3, vx: (Math.random() - .5) * 16, vy: Math.random() * -14 - 4, r: Math.random() * 7 + 4, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6, s: Math.random() * .3 - .15 }));
     let f = 0;
     (function draw() {

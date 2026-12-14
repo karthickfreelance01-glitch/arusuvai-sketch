@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="theme-color" content="#0e3b22">
+<meta name="theme-color" content="#123566">
 <title>@yield('title', __('30 Days Meal Plan')) · Arusuvai Star Restaurant LLC</title>
 <meta name="description" content="{{ __('Affordable, fresh & homely Tamil Nadu and Kerala meals delivered daily in Al Quoz, Dubai.') }}">
 <link rel="icon" href="{{ asset('assets/img/logo.png') }}">
@@ -15,4 +15,4 @@
   ][app()->getLocale()] ?? '';
 @endphp
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,500..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800{!! $fontExtra !!}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=12">
+<link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=17">

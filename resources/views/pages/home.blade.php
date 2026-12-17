@@ -71,7 +71,7 @@
           </div>
           <div class="per">{{ __('per month') }} · <b>{{ __('Early stop') }}: AED {{ $p['early_stop'] }}/{{ __('day') }}</b></div>
           <ul>@foreach($p['perks'] ?? [] as $perk)<li>{{ __($perk) }}</li>@endforeach</ul>
-          <a href="{{ route('book') }}?plan={{ $k }}" class="btn {{ $feat ? 'btn-gold' : 'btn-ghost' }} btn-block">{{ __('Choose this plan') }} <span class="arrow">→</span></a>
+          <a href="{{ route('book') }}?plan={{ $k }}" class="btn btn-gold btn-block">{{ __('Choose this plan') }} <span class="arrow">→</span></a>
         </article>
       @endforeach
     </div>

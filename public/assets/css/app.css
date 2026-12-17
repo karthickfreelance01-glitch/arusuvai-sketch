@@ -833,3 +833,19 @@ html:not([lang=en]) .page-hero h1{font-size:clamp(32px,4vw,56px)}
   .mc-contact{grid-template-columns:1fr}.mc-contact>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.15)}.mc-areas{grid-column:auto}
   .mc-title>span{display:none}
 }
+
+/* ---------- Home plans: every plan card in royal blue (same look as the featured 3 Meals card) ---------- */
+.plans .plan{background:var(--leaf-900);color:#eaf1fa;border-color:var(--leaf-900);box-shadow:var(--sh-3)}
+.plans .plan:hover{transform:translateY(-8px)}
+.plans .plan.featured:hover{transform:scale(1.03) translateY(-8px)}
+.plans .plan h3,.plans .plan .price .amt,.plans .plan .prices b{color:#fff}
+.plans .plan .sub,.plans .plan .per,.plans .plan .price .cur,
+.plans .plan .prices small,.plans .plan .prices em,.plans .plan .prices b span{color:#b9cfe8}
+.plans .plan .per b{color:var(--turmeric)}
+.plans .plan .prices .pr{border-color:rgba(255,255,255,.18)}
+.plans .plan .prices .pr:hover{border-color:var(--turmeric)}
+.plans .plan li::before{background:rgba(197,138,69,.18);color:var(--turmeric)}
+.plans .plan .icon{background:rgba(255,255,255,.1)!important}
+.plans .plan::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(400px 220px at 100% 0%,rgba(197,138,69,.22),transparent 60%);pointer-events:none}
+.plans .plan .tag{z-index:1}
+.plans .plan .btn{position:relative;z-index:1}
